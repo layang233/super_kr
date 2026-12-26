@@ -1,0 +1,8 @@
+scripted_gui = {
+    sk_production_capacity = {
+        context_type = player_context
+        parent_window_name = "production_win_top"
+        window_name = "sk_capacity_strip"
+        visible = { is_ai = no }
+    }
+}

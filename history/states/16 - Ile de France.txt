@@ -13,9 +13,9 @@ state = {
 		victory_points = { 11506 50 } #Paris
 
 		buildings = {
-			air_assembly = 1
+			air_assembly = 2
 			artillery_assembly = 2
-			engine_assembly = 1
+			engine_assembly = 2
 			tank_assembly = 2
 			infrastructure = 4
 			industrial_complex = 5

@@ -18,6 +18,10 @@ on_actions = {
 				# Use random_country so global arrays load exactly once even in multiplayer or pure observe mode
 				random_country = {
 					load_oob = zz_sk_bice_array_generation
+					if = {
+						limit = { date < 1936.1.2 }
+						zz_sk_adjust_opening_capacity = yes
+					}
 				}
 			}
 			log = "SK startup: arrays loaded"

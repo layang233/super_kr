@@ -1,0 +1,237 @@
+guiTypes = {
+    containerWindowType = {
+        name = "sk_capacity_strip"
+        position = { x = 14 y = 88 }
+        size = { width = 521 height = 34 }
+        containerWindowType = {
+            name = "sk_engine_production"
+            position = { x = 0 y = 0 }
+            size = { width = 101 height = 34 }
+            background = {
+                name = "Background"
+                quadTextureSprite = "GFX_tiled_black_sharp_bg"
+            }
+            iconType = {
+                name = "resource_icon"
+                position = { x = 39 y = 4 }
+                spriteType = "GFX_resources_strip"
+                frame = 22
+                pdx_tooltip = "SK_engine_production_TT"
+            }
+            instantTextBoxType = {
+                name = "supply"
+                position = { x = 1 y = 1 }
+                font = "hoi_16mbs"
+                text = "[SKEngineSupply]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_engine_production_TT"
+            }
+            instantTextBoxType = {
+                name = "demand"
+                position = { x = 1 y = 16 }
+                font = "hoi_16mbs"
+                text = "[GetEngineProductionConsumed]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_engine_production_TT"
+            }
+            instantTextBoxType = {
+                name = "balance"
+                position = { x = 64 y = 8 }
+                font = "hoi_18mbs"
+                text = "[?resource@engine_production|0+]"
+                maxWidth = 36
+                maxHeight = 18
+                format = center
+                pdx_tooltip = "SK_engine_production_TT"
+            }
+        }
+        containerWindowType = {
+            name = "sk_artillery_production"
+            position = { x = 105 y = 0 }
+            size = { width = 101 height = 34 }
+            background = {
+                name = "Background"
+                quadTextureSprite = "GFX_tiled_black_sharp_bg"
+            }
+            iconType = {
+                name = "resource_icon"
+                position = { x = 39 y = 4 }
+                spriteType = "GFX_resources_strip"
+                frame = 23
+                pdx_tooltip = "SK_artillery_production_TT"
+            }
+            instantTextBoxType = {
+                name = "supply"
+                position = { x = 1 y = 1 }
+                font = "hoi_16mbs"
+                text = "[SKArtillerySupply]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_artillery_production_TT"
+            }
+            instantTextBoxType = {
+                name = "demand"
+                position = { x = 1 y = 16 }
+                font = "hoi_16mbs"
+                text = "[GetArtilleryProductionConsumed]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_artillery_production_TT"
+            }
+            instantTextBoxType = {
+                name = "balance"
+                position = { x = 64 y = 8 }
+                font = "hoi_18mbs"
+                text = "[?resource@artillery_production|0+]"
+                maxWidth = 36
+                maxHeight = 18
+                format = center
+                pdx_tooltip = "SK_artillery_production_TT"
+            }
+        }
+        containerWindowType = {
+            name = "sk_tank_production"
+            position = { x = 210 y = 0 }
+            size = { width = 101 height = 34 }
+            background = {
+                name = "Background"
+                quadTextureSprite = "GFX_tiled_black_sharp_bg"
+            }
+            iconType = {
+                name = "resource_icon"
+                position = { x = 39 y = 4 }
+                spriteType = "GFX_resources_strip"
+                frame = 20
+                pdx_tooltip = "SK_tank_production_TT"
+            }
+            instantTextBoxType = {
+                name = "supply"
+                position = { x = 1 y = 1 }
+                font = "hoi_16mbs"
+                text = "[SKTankSupply]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_tank_production_TT"
+            }
+            instantTextBoxType = {
+                name = "demand"
+                position = { x = 1 y = 16 }
+                font = "hoi_16mbs"
+                text = "[GetTankProductionConsumed]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_tank_production_TT"
+            }
+            instantTextBoxType = {
+                name = "balance"
+                position = { x = 64 y = 8 }
+                font = "hoi_18mbs"
+                text = "[?resource@tank_production|0+]"
+                maxWidth = 36
+                maxHeight = 18
+                format = center
+                pdx_tooltip = "SK_tank_production_TT"
+            }
+        }
+        containerWindowType = {
+            name = "sk_air_production"
+            position = { x = 315 y = 0 }
+            size = { width = 101 height = 34 }
+            background = {
+                name = "Background"
+                quadTextureSprite = "GFX_tiled_black_sharp_bg"
+            }
+            iconType = {
+                name = "resource_icon"
+                position = { x = 39 y = 4 }
+                spriteType = "GFX_resources_strip"
+                frame = 21
+                pdx_tooltip = "SK_air_production_TT"
+            }
+            instantTextBoxType = {
+                name = "supply"
+                position = { x = 1 y = 1 }
+                font = "hoi_16mbs"
+                text = "[SKAirSupply]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_air_production_TT"
+            }
+            instantTextBoxType = {
+                name = "demand"
+                position = { x = 1 y = 16 }
+                font = "hoi_16mbs"
+                text = "[GetAirProductionConsumed]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_air_production_TT"
+            }
+            instantTextBoxType = {
+                name = "balance"
+                position = { x = 64 y = 8 }
+                font = "hoi_18mbs"
+                text = "[?resource@air_production|0+]"
+                maxWidth = 36
+                maxHeight = 18
+                format = center
+                pdx_tooltip = "SK_air_production_TT"
+            }
+        }
+        containerWindowType = {
+            name = "sk_shipyard_capital"
+            position = { x = 420 y = 0 }
+            size = { width = 101 height = 34 }
+            background = {
+                name = "Background"
+                quadTextureSprite = "GFX_tiled_black_sharp_bg"
+            }
+            iconType = {
+                name = "resource_icon"
+                position = { x = 39 y = 4 }
+                spriteType = "GFX_resources_strip"
+                frame = 24
+                pdx_tooltip = "SK_shipyard_capital_TT"
+            }
+            instantTextBoxType = {
+                name = "supply"
+                position = { x = 1 y = 1 }
+                font = "hoi_16mbs"
+                text = "[SKCapitalSupply]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_shipyard_capital_TT"
+            }
+            instantTextBoxType = {
+                name = "demand"
+                position = { x = 1 y = 16 }
+                font = "hoi_16mbs"
+                text = "[GetCapitalProductionConsumed]"
+                maxWidth = 38
+                maxHeight = 18
+                format = right
+                pdx_tooltip = "SK_shipyard_capital_TT"
+            }
+            instantTextBoxType = {
+                name = "balance"
+                position = { x = 64 y = 8 }
+                font = "hoi_18mbs"
+                text = "[?resource@shipyard_capital|0+]"
+                maxWidth = 36
+                maxHeight = 18
+                format = center
+                pdx_tooltip = "SK_shipyard_capital_TT"
+            }
+        }
+    }
+}
