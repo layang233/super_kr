@@ -1,0 +1,6 @@
+﻿l_english:
+ SK_engine_production_TT:0 "§YEngine§!\nAvailable capacity  [SKEngineSupply]\nProduction demand  [GetEngineProductionConsumed]\nBalance (negative means shortage)  [?resource@engine_production|0+]"
+ SK_artillery_production_TT:0 "§YArtillery§!\nAvailable capacity  [SKArtillerySupply]\nProduction demand  [GetArtilleryProductionConsumed]\nBalance (negative means shortage)  [?resource@artillery_production|0+]"
+ SK_tank_production_TT:0 "§YTank§!\nAvailable capacity  [SKTankSupply]\nProduction demand  [GetTankProductionConsumed]\nBalance (negative means shortage)  [?resource@tank_production|0+]"
+ SK_air_production_TT:0 "§YAircraft§!\nAvailable capacity  [SKAirSupply]\nProduction demand  [GetAirProductionConsumed]\nBalance (negative means shortage)  [?resource@air_production|0+]"
+ SK_shipyard_capital_TT:0 "§YCapital shipyard§!\nAvailable capacity  [SKCapitalSupply]\nProduction demand  [GetCapitalProductionConsumed]\nBalance (negative means shortage)  [?resource@shipyard_capital|0+]"

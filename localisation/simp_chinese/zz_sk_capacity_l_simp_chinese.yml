@@ -1,0 +1,6 @@
+﻿l_simp_chinese:
+ SK_engine_production_TT:0 "§Y发动机§!\n有效供给  [SKEngineSupply]\n产线需求  [GetEngineProductionConsumed]\n结余（负数表示短缺）  [?resource@engine_production|0+]"
+ SK_artillery_production_TT:0 "§Y火炮§!\n有效供给  [SKArtillerySupply]\n产线需求  [GetArtilleryProductionConsumed]\n结余（负数表示短缺）  [?resource@artillery_production|0+]"
+ SK_tank_production_TT:0 "§Y坦克§!\n有效供给  [SKTankSupply]\n产线需求  [GetTankProductionConsumed]\n结余（负数表示短缺）  [?resource@tank_production|0+]"
+ SK_air_production_TT:0 "§Y飞机§!\n有效供给  [SKAirSupply]\n产线需求  [GetAirProductionConsumed]\n结余（负数表示短缺）  [?resource@air_production|0+]"
+ SK_shipyard_capital_TT:0 "§Y主力舰船坞§!\n有效供给  [SKCapitalSupply]\n产线需求  [GetCapitalProductionConsumed]\n结余（负数表示短缺）  [?resource@shipyard_capital|0+]"

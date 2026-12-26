@@ -1185,15 +1185,10 @@ defined_text = {
 
     text = { 
         trigger = {
-			set_temp_variable = { _sk_m0 = resource_consumed@air_production }
-			multiply_temp_variable = { _sk_m0 = -1 }
-			set_temp_variable = { t = _sk_m0 }
-			check_variable = { resource@air_production < 0 }
-			add_to_temp_variable = { t = resource@air_production }
+			set_temp_variable = { t = resource@air_production }
+			clamp_temp_variable = { var = t max = 0 }
+			subtract_from_temp_variable = { t = resource_consumed@air_production }
 		}
-		localization_key = tR01120
-    }
-    text = { 
 		localization_key = tR01120
     }
 }
@@ -1346,15 +1341,10 @@ defined_text = {
 
     text = { 
         trigger = {
-			set_temp_variable = { _sk_m0 = resource_consumed@artillery_production }
-			multiply_temp_variable = { _sk_m0 = -1 }
-			set_temp_variable = { t = _sk_m0 }
-			check_variable = { resource@artillery_production < 0 }
-			add_to_temp_variable = { t = resource@artillery_production }
+			set_temp_variable = { t = resource@artillery_production }
+			clamp_temp_variable = { var = t max = 0 }
+			subtract_from_temp_variable = { t = resource_consumed@artillery_production }
 		}
-		localization_key = tR01120
-    }
-    text = { 
 		localization_key = tR01120
     }
 }
@@ -1548,15 +1538,10 @@ defined_text = {
 
     text = { 
         trigger = {
-			set_temp_variable = { _sk_m0 = resource_consumed@shipyard_capital }
-			multiply_temp_variable = { _sk_m0 = -1 }
-			set_temp_variable = { t = _sk_m0 }
-			check_variable = { resource@shipyard_capital < 0 }
-			add_to_temp_variable = { t = resource@shipyard_capital }
+			set_temp_variable = { t = resource@shipyard_capital }
+			clamp_temp_variable = { var = t max = 0 }
+			subtract_from_temp_variable = { t = resource_consumed@shipyard_capital }
 		}
-		localization_key = tR01120
-    }
-    text = { 
 		localization_key = tR01120
     }
 }
@@ -2557,15 +2542,10 @@ defined_text = {
 
     text = { 
         trigger = {
-			set_temp_variable = { _sk_m0 = resource_consumed@engine_production }
-			multiply_temp_variable = { _sk_m0 = -1 }
-			set_temp_variable = { t = _sk_m0 }
-			check_variable = { resource@engine_production < 0 }
-			add_to_temp_variable = { t = resource@engine_production }
+			set_temp_variable = { t = resource@engine_production }
+			clamp_temp_variable = { var = t max = 0 }
+			subtract_from_temp_variable = { t = resource_consumed@engine_production }
 		}
-		localization_key = tR01120
-    }
-    text = { 
 		localization_key = tR01120
     }
 }
@@ -6331,15 +6311,10 @@ defined_text = {
 
     text = { 
         trigger = {
-			set_temp_variable = { _sk_m0 = resource_consumed@tank_production }
-			multiply_temp_variable = { _sk_m0 = -1 }
-			set_temp_variable = { t = _sk_m0 }
-			check_variable = { resource@tank_production < 0 }
-			add_to_temp_variable = { t = resource@tank_production }
+			set_temp_variable = { t = resource@tank_production }
+			clamp_temp_variable = { var = t max = 0 }
+			subtract_from_temp_variable = { t = resource_consumed@tank_production }
 		}
-		localization_key = tR01120
-    }
-    text = { 
 		localization_key = tR01120
     }
 }

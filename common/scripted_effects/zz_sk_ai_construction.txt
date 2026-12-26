@@ -29,12 +29,20 @@ zz_sk_ai_compute_total_factories = {
 zz_sk_ai_update_construction_queue = {
 	set_temp_variable = { num_ic = num_of_civilian_factories_available_for_projects }
 
+	# Existing orders still progress even if the country fell below 16 CIV.
 	if = {
 		limit = {
 			check_variable = { num_ic > 0 }
+			check_variable = { ai_queue^num > 0 }
 		}
-
 		zz_sk_ai_construction_progress = yes
+	}
+	# All seven new-order triggers require more than 15 civilian factories.
+	if = {
+		limit = {
+			check_variable = { num_ic > 0 }
+			num_of_civilian_factories > 15
+		}
 		zz_sk_ai_construction_logic = yes
 
 		# do not queue in front of partially finished entries (same as BICE)
@@ -75,7 +83,6 @@ zz_sk_ai_update_construction_queue = {
 }
 
 zz_sk_ai_construction_logic = {
-	zz_sk_ai_compute_total_factories = yes
 
 	set_temp_variable = { zz_sk_total_assemblies = num_tank_assembly }
 	add_to_temp_variable = { zz_sk_total_assemblies = num_artillery_assembly }
@@ -105,6 +112,7 @@ zz_sk_ai_construction_logic = {
 	else_if = {
 		limit = { zz_sk_ai_is_stage_2 = yes }
 		# Stage 2: 5% smelting, 20% assemblies, +1 cap per 100 total factories (exact integer floor)
+		zz_sk_ai_compute_total_factories = yes
 		set_temp_variable = { zz_sk_rem = zz_sk_ai_total_factories }
 		modulo_temp_variable = { zz_sk_rem = 100 }
 		set_temp_variable = { zz_sk_stage2_bonus = zz_sk_ai_total_factories }

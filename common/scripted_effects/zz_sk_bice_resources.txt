@@ -1523,7 +1523,7 @@ state_update_on_end = { #runs in update_state_mechanics, in state scope, after a
 }
 
 update_resource_conversion_daily = {
-	update_train_coal_use = yes
+	# update_resource_conversion computes train coal once, after array setup.
 	
 	clear_temp_array = conversion_steel
 	clear_temp_array = conversion_aluminium

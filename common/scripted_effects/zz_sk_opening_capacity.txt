@@ -1,0 +1,52 @@
+# State history covers NSB + BBA. Trim only the designer-specific increments,
+# once during KR's 1936 initialisation, before counting the starting factories.
+zz_sk_adjust_opening_capacity = {
+    if = {
+        limit = { has_dlc_nsb = no }
+        57 = { remove_building = { type = tank_assembly level = 1 } }
+        781 = { remove_building = { type = tank_assembly level = 1 } }
+        16 = {
+            remove_building = { type = tank_assembly level = 1 }
+            remove_building = { type = artillery_assembly level = 1 }
+        }
+        195 = {
+            remove_building = { type = tank_assembly level = 1 }
+            remove_building = { type = artillery_assembly level = 1 }
+        }
+        219 = { remove_building = { type = tank_assembly level = 1 } }
+    }
+    if = {
+        limit = { has_dlc_bba = no }
+        65 = { remove_building = { type = air_assembly level = 1 } }
+        781 = {
+            remove_building = { type = air_assembly level = 2 }
+            remove_building = { type = engine_assembly level = 2 }
+        }
+        51 = { remove_building = { type = engine_assembly level = 1 } }
+        16 = {
+            remove_building = { type = air_assembly level = 1 }
+            remove_building = { type = engine_assembly level = 1 }
+        }
+        20 = {
+            remove_building = { type = air_assembly level = 2 }
+            remove_building = { type = engine_assembly level = 1 }
+        }
+        195 = {
+            remove_building = { type = air_assembly level = 1 }
+            remove_building = { type = engine_assembly level = 1 }
+        }
+        219 = {
+            remove_building = { type = air_assembly level = 1 }
+            remove_building = { type = engine_assembly level = 1 }
+        }
+        582 = { remove_building = { type = air_assembly level = 1 } }
+        if = {
+            limit = { has_dlc_nsb = no }
+            219 = { remove_building = { type = engine_assembly level = 1 } }
+        }
+    }
+    else_if = {
+        limit = { has_dlc_nsb = no }
+        51 = { remove_building = { type = engine_assembly level = 1 } }
+    }
+}
