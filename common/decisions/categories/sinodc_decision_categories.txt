@@ -1,0 +1,76 @@
+##工业化改造-核心（常驻：开启 + 调试，含全部地图高亮）
+sinodc_dec_core = {
+	icon = category_generic_industry
+	visible = {
+		has_global_flag = sinodc_fla_mod_industrialization
+	}
+	on_map_area = {
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				is_core_of = ROOT
+				has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } #已加修正的理想城（T070-B：修正即成城）
+			}
+		}
+		name = sinodc_tip_arcology_map #地图显示_理想城
+		zoom = 550
+	}
+	on_map_area = {
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				is_core_of = ROOT
+				has_state_flag = sinodc_sfla_ideal_city_site #理想城候选
+				not = {
+					has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } #已是理想城的不再标选址（T070-B）
+				}
+			}
+		}
+		name = sinodc_tip_ideal_city_site_map #地图显示_理想城选址
+		zoom = 550
+	}
+	on_map_area = {
+		target_array = owned_states
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				is_core_of = ROOT
+				sinodc_state_category_not_max = yes #地区类型不是最大
+				or = {
+					has_state_flag = sinodc_sfla_develop_steel #发展铁矿资源
+					has_state_flag = sinodc_sfla_develop_tungsten #发展钨矿资源
+					has_state_flag = sinodc_sfla_develop_chromium #发展铬矿资源
+					has_state_flag = sinodc_sfla_develop_aluminium #发展铝矿资源
+					has_state_flag = sinodc_sfla_develop_rubber #发展橡胶资源
+					has_state_flag = sinodc_sfla_develop_oil #发展石油资源
+					has_state_flag = sinodc_sfla_develop_coal #发展煤炭资源
+				}
+			}
+		}
+		name = sinodc_tip_develop_map #地图显示_发展资源
+		zoom = 550
+	}
+	priority = 9
+}
+
+##工业化改造-设置（常驻：AI 许可）
+sinodc_dec_set_up = {
+	icon = category_generic_political_actions
+	visible = {
+		has_global_flag = sinodc_fla_mod_industrialization
+		has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+	}
+	priority = 7
+}
+
+##工业化改造-改造（建设 / 资源 / 地区 三类同页，按类型成组）
+sinodc_dec_works = {
+	icon = category_generic_economy
+	visible = {
+		has_global_flag = sinodc_fla_mod_industrialization
+		has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+	}
+	priority = 6
+}

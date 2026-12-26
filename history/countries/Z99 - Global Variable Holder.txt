@@ -1,0 +1,44 @@
+capital = 0
+
+set_politics = {
+    ruling_party = paternal_autocrat
+    last_election = "1936.1.1"
+    election_frequency = 48
+    elections_allowed = no
+}
+
+set_popularities = {
+    paternal_autocrat = 100
+}
+
+set_variable = { total_factories = 0 }
+
+set_variable = { total_coal_export = -800 }
+set_variable = { total_oil_export = -800 }
+set_variable = { total_steel_export = -800 }
+set_variable = { total_ch_export = -800 }
+set_variable = { total_ru_export = -800 }
+set_variable = { total_al_export = -800 }
+set_variable = { total_tu_export = -800 }
+set_variable = { total_iron_export = -800 }
+set_variable = { total_bauxite_export = -800 }
+
+set_variable = { total_coal_import = 800 }
+set_variable = { total_oil_import = 800 }
+set_variable = { total_steel_import = 800 }
+set_variable = { total_ch_import = 800 }
+set_variable = { total_ru_import = 800 }
+set_variable = { total_al_import = 800 }
+set_variable = { total_tu_import = 800 }
+set_variable = { total_iron_import = 800 }
+set_variable = { total_bauxite_import = 800 }
+
+set_variable = { coal_export_ratio = 1 }
+set_variable = { oil_export_ratio = 1 }
+set_variable = { steel_export_ratio = 1 }
+set_variable = { ch_export_ratio = 1 }
+set_variable = { ru_export_ratio = 1 }
+set_variable = { al_export_ratio = 1 }
+set_variable = { tu_export_ratio = 1 }
+set_variable = { iron_export_ratio = 1 }
+set_variable = { bauxite_export_ratio = 1 }

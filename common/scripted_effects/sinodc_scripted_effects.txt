@@ -1,0 +1,205 @@
+sinodc_state_category_up = {
+	sinodc_state_category_up_alt = yes
+}
+sinodc_state_category_up_alt = { #闈炲師鐗堝搧绫绘锛圞R / 閽㈤搧钀屽績锛夛細绫诲埆鍚嶄互鍚勮嚜 mod 鐨勭被鍒〃涓哄噯
+	if = { # zero_island -> one_island
+		limit = {
+			has_state_category = zero_island
+		}
+		set_state_category = one_island
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # wasteland -> 2
+		limit = {
+			has_state_category = wasteland
+		}
+		set_state_category = two
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # one -> two
+		limit = {
+			has_state_category = one
+		}
+		set_state_category = two
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # minor_port -> port
+		limit = {
+			has_state_category = minor_port
+		}
+		set_state_category = port
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # one_island -> 4
+		limit = {
+			has_state_category = one_island
+		}
+		set_state_category = four
+		add_extra_state_shared_building_slots = 3
+	}
+	else_if = { # two -> 4
+		limit = {
+			has_state_category = two
+		}
+		set_state_category = four
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # three -> 4
+		limit = {
+			has_state_category = three
+		}
+		set_state_category = four
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # port -> major_port
+		limit = {
+			has_state_category = port
+		}
+		set_state_category = major_port
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # 4 / major_port -> 6
+		limit = {
+			or = {
+				has_state_category = four
+				has_state_category = major_port
+			}
+		}
+		set_state_category = six
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # 5 -> 6
+		limit = {
+			has_state_category = five
+		}
+		set_state_category = six
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # 6 -> 8
+		limit = {
+			has_state_category = six
+		}
+		set_state_category = eight
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # seven -> 8
+		limit = {
+			has_state_category = seven
+		}
+		set_state_category = eight
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # eight -> 10
+		limit = {
+			has_state_category = eight
+		}
+		set_state_category = ten
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # nine -> 10
+		limit = {
+			has_state_category = nine
+		}
+		set_state_category = ten
+		add_extra_state_shared_building_slots = 1
+	}
+	else_if = { # ten -> 12
+		limit = {
+			has_state_category = ten
+		}
+		set_state_category = twelve
+		add_extra_state_shared_building_slots = 2
+	}
+	else_if = { # eleven -> 12
+		limit = {
+			has_state_category = eleven
+		}
+		set_state_category = twelve
+		add_extra_state_shared_building_slots = 1
+	}
+}
+sinodc_state_category_up_0 = {
+	if = {
+		limit = {
+			any_owned_state = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+				sinodc_state_category_not_max = yes #鍦板尯绫诲瀷涓嶆槸鏈€澶?
+				has_state_flag = sinodc_sfla_ideal_city_site #鐞嗘兂鍩庡€欓€?
+			}
+		}
+		random_owned_controlled_state = {
+			limit = {
+				is_core_of = ROOT
+				sinodc_state_category_not_max = yes #鍦板尯绫诲瀷涓嶆槸鏈€澶?
+				has_state_flag = sinodc_sfla_ideal_city_site #鐞嗘兂鍩庡€欓€?
+			}
+			sinodc_state_category_up = yes #鎵ц涓€娆″窞绫诲埆鍗囩骇锛堟寜绫诲埆閾惧線涓婅蛋涓€绾э級
+		}
+	}
+	else = {
+		random_owned_controlled_state = {
+			limit = {
+				is_core_of = ROOT
+				sinodc_state_category_not_max = yes #鍦板尯绫诲瀷涓嶆槸鏈€澶?
+			}
+			sinodc_state_category_up = yes #鎵ц涓€娆″窞绫诲埆鍗囩骇锛堟寜绫诲埆閾惧線涓婅蛋涓€绾э級
+		}
+	}
+}
+sinodc_ideal_city_check = { #浠讳竴鍊欓€夊窞宸茶揪鏍囦笖鏈垚鍩?鈫?寮广€屾垚涓虹悊鎯冲煄銆嶄簨浠讹紙T069锛屽浗瀹朵綔鐢ㄥ煙锛?
+	#浜掓枼锛圱080锛夛細宸叉湁 pending 宸炴椂涓嶅脊鏂颁簨浠垛€斺€攕ave_event_target_as 鏄叏灞€鍚嶏紝
+	#鍚屽抚寮逛袱涓簨浠朵細瑕嗙洊 target锛岀涓€涓簨浠剁‘璁ゆ椂淇浼氭寕閿欏窞銆佷笖绗竴宸?pending 娈嬬暀
+	if = {
+		limit = {
+			not = {
+				any_owned_state = {
+					has_state_flag = sinodc_sfla_ideal_city_pending #鐞嗘兂鍩庯紙浜嬩欢宸插脊锛岀瓑纭锛?
+				}
+			}
+		}
+		random_owned_controlled_state = {
+			limit = {
+				sinodc_ideal_city_ready = yes #鍊欓€夊窞宸茶揪鏍囷紙T069锛?
+			}
+			set_state_flag = sinodc_sfla_ideal_city_pending #鐞嗘兂鍩庯紙浜嬩欢宸插脊锛岀瓑纭锛?
+			save_event_target_as = sinodc_ideal_notice_state #浜嬩欢鏂囨鍙栧窞鍚?
+			ROOT = { country_event = { id = sinodc_event.2 } } #鍥炲浗瀹朵綔鐢ㄥ煙寮逛簨浠讹紙T070-B 澶嶅師锛氬紩鎿庨檺瀹?country_event 鍙兘鍦ㄥ浗瀹朵綔鐢ㄥ煙锛宔rror.log 瀹炶瘉锛?
+		}
+	}
+}
+sinodc_dcp_capacity_plus_1 = {
+	# 杩欎釜鏄慨鏀逛粈涔堢殑锛圱037锛夛細鑳藉姏椤?17 鏉°€屾彁鍗囨敼閫犺兘鍔涖€嶅叡鐢ㄧ殑銆屽綋鍓嶆敼閫犵偣 +1銆佷笂闄?+1銆嶃€?
+	# 涓よ蹇呴』鎴愬鈥斺€斿彧鍔犲綋鍓嶅€间笉鍔犱笂闄愶紝绛変簬鐧介€侀搴︺€?
+	add_to_variable = {
+		sinodc_var_dcp = 1
+		tooltip = sinodc_tip_variable_dcp_add
+	}
+	add_to_variable = {
+		sinodc_var_dcp_max = 1
+	}
+}
+sinodc_accelerate_mission = {
+	# 杩欎釜鏄慨鏀逛粈涔堢殑锛圱037-2锛夛細鏀归€犲姞閫熶笁妗ｏ紙LV1 / LV2 / Made In Heaven锛夌殑
+	# complete_effect 閫愬瓧鑺傜浉鍚屸€斺€斻€屽ぉ鏁伴潪姝ｅ厛缃?30 + 浠诲姟寰幆 -5 澶┿€嶃€?
+	# 鎶芥垚涓€涓敭鍚庯紝鏀瑰ぉ鏁板彧鏀硅繖閲屼竴澶勶紝涓嶇敤涓夊鍚屾銆?
+	#闈炴鍏堢疆 30锛氬彉閲忔湭璁剧疆鎴栧凡琚噺鍒伴潪姝ｆ椂鍏堢粰涓簳锛屽惁鍒?add_to_variable 浼氫粠 0 鍑忔垚 -5
+	if = {
+		limit = {
+			NOT = { check_variable = { sinodc_var_days_mission > 0 } }
+		}
+		set_variable = { sinodc_var_days_mission = 30 }
+	}
+	add_to_variable = {
+		sinodc_var_days_mission = -5 #浠诲姟寰幆鏃堕棿
+		tooltip = sinodc_tip_variable_days_mission_add
+	}
+}
+
+sinodc_detect_compat = {
+	# Super KR: fixed KR category chain
+	if = {
+		limit = { NOT = { has_global_flag = sinodc_fla_has_mod_kr } }
+		set_global_flag = sinodc_fla_has_mod_kr
+	}
+}

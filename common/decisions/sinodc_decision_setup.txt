@@ -1,0 +1,447 @@
+sinodc_dec_set_up = { #工业化改造_设置 set
+	##AI 许可（三态循环：允许全部 → 仅附属国 → 禁止 → 允许全部）
+	sinodc_dec_ai_pp = { #增加政治点
+		icon = generic_decision
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_global_flag = sinodc_fla_pp_ai_all
+				}
+				clr_global_flag = sinodc_fla_pp_ai_all
+				set_global_flag = sinodc_fla_pp_ai_only_subject
+			}
+			else_if = {
+				limit = {
+					has_global_flag = sinodc_fla_pp_ai_only_subject
+				}
+				clr_global_flag = sinodc_fla_pp_ai_only_subject
+			}
+			else = {
+				set_global_flag = sinodc_fla_pp_ai_all
+			}
+		}
+	}
+	sinodc_dec_ai_factory = { #建造建筑
+		icon = generic_decision
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_global_flag = sinodc_fla_factory_ai_all
+				}
+				clr_global_flag = sinodc_fla_factory_ai_all
+				set_global_flag = sinodc_fla_factory_ai_only_subject
+			}
+			else_if = {
+				limit = {
+					has_global_flag = sinodc_fla_factory_ai_only_subject
+				}
+				clr_global_flag = sinodc_fla_factory_ai_only_subject
+			}
+			else = {
+				set_global_flag = sinodc_fla_factory_ai_all
+			}
+		}
+	}
+	sinodc_dec_ai_mp = { #发展人口
+		icon = generic_decision
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_global_flag = sinodc_fla_mp_ai_all
+				}
+				clr_global_flag = sinodc_fla_mp_ai_all
+				set_global_flag = sinodc_fla_mp_ai_only_subject
+			}
+			else_if = {
+				limit = {
+					has_global_flag = sinodc_fla_mp_ai_only_subject
+				}
+				clr_global_flag = sinodc_fla_mp_ai_only_subject
+			}
+			else = {
+				set_global_flag = sinodc_fla_mp_ai_all
+			}
+		}
+	}
+	sinodc_dec_ai_resources = { #发展资源
+		icon = generic_decision
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_global_flag = sinodc_fla_resources_ai_all
+				}
+				clr_global_flag = sinodc_fla_resources_ai_all
+				set_global_flag = sinodc_fla_resources_ai_only_subject
+			}
+			else_if = {
+				limit = {
+					has_global_flag = sinodc_fla_resources_ai_only_subject
+				}
+				clr_global_flag = sinodc_fla_resources_ai_only_subject
+			}
+			else = {
+				set_global_flag = sinodc_fla_resources_ai_all
+			}
+		}
+	}
+	sinodc_dec_ai_type = { #地区改造
+		icon = generic_decision
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_global_flag = sinodc_fla_type_ai_all
+				}
+				clr_global_flag = sinodc_fla_type_ai_all
+				set_global_flag = sinodc_fla_type_ai_only_subject
+			}
+			else_if = {
+				limit = {
+					has_global_flag = sinodc_fla_type_ai_only_subject
+				}
+				clr_global_flag = sinodc_fla_type_ai_only_subject
+			}
+			else = {
+				set_global_flag = sinodc_fla_type_ai_all
+			}
+		}
+	}
+
+	####################################################################################################
+	##提升改造点 add dcp_max
+	####################################################################################################
+	##科研提升改造能力LV1
+	sinodc_dec_capacity_tech_1 = {
+		icon = generic_research #科研烧瓶
+		fire_only_once = yes
+		available = {
+			amount_research_slots > 2
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			amount_research_slots > 2
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##科研提升改造能力LV2
+	sinodc_dec_capacity_tech_2 = {
+		icon = generic_research #科研烧瓶
+		fire_only_once = yes
+		available = {
+			amount_research_slots > 3
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			amount_research_slots > 3
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##科研提升改造能力LVmax
+	sinodc_dec_capacity_tech_3 = {
+		icon = generic_research #科研烧瓶
+		fire_only_once = yes
+		available = {
+			amount_research_slots > 4
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			amount_research_slots > 4
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##获得科技组：§Y天顶星§!（名义彩蛋，实际只 +1 改造点）
+	sinodc_dec_capacity_tech_4 = {
+		icon = generic_research #科研烧瓶
+		fire_only_once = yes
+		available = {
+			amount_research_slots > 5
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			amount_research_slots > 5
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##人力提升改造能力LV1
+	sinodc_dec_capacity_manpower_1 = {
+		icon = generic_civil_support #人力拳头
+		fire_only_once = yes
+		available = {
+			has_manpower > 500000
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			has_manpower > 500000
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##人力提升改造能力LV2
+	sinodc_dec_capacity_manpower_2 = {
+		icon = generic_civil_support #人力拳头
+		fire_only_once = yes
+		available = {
+			has_manpower > 2000000
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			has_manpower > 2000000
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##人力提升改造能力LV3
+	sinodc_dec_capacity_manpower_3 = {
+		icon = generic_civil_support #人力拳头
+		fire_only_once = yes
+		available = {
+			has_manpower > 6000000
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			has_manpower > 6000000
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##人力提升改造能力LV4
+	sinodc_dec_capacity_manpower_4 = {
+		icon = generic_civil_support #人力拳头
+		fire_only_once = yes
+		available = {
+			has_manpower > 15000000
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+
+			has_manpower > 15000000
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##民用工厂提升改造能力LV1
+	sinodc_dec_capacity_factory_1 = {
+		icon = generic_factory #民厂工厂
+		fire_only_once = yes
+		available = {
+			industrial_complex > 25
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			industrial_complex > 25
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##民用工厂提升改造能力LV2
+	sinodc_dec_capacity_factory_2 = {
+		icon = generic_factory #民厂工厂
+		fire_only_once = yes
+		available = {
+			industrial_complex > 50
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			industrial_complex > 50
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##民用工厂提升改造能力LV3
+	sinodc_dec_capacity_factory_3 = {
+		icon = generic_factory #民厂工厂
+		fire_only_once = yes
+		available = {
+			industrial_complex > 90
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			industrial_complex > 90
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##民用工厂提升改造能力LV4
+	sinodc_dec_capacity_factory_4 = {
+		icon = generic_factory #民厂工厂
+		fire_only_once = yes
+		available = {
+			industrial_complex > 140
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			industrial_complex > 140
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_dcp_capacity_plus_1 = yes #改造点+1、上限+1（T037 抽取）
+		}
+	}
+	##改造加速LV1
+	sinodc_dec_capacity_accelerate_1 = {
+		icon = generic_motorized #卡车加速
+		cost = 100
+		fire_only_once = yes
+		available = {
+			or = {
+				amount_research_slots > 4
+				has_manpower > 6000000
+				industrial_complex > 90
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				amount_research_slots > 4
+				has_manpower > 6000000
+				industrial_complex > 90
+			}
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_accelerate_mission = yes #所有任务循环 -5 天（T037 抽取）
+		}
+	}
+	##改造加速LV2
+	sinodc_dec_capacity_accelerate_2 = {
+		icon = generic_motorized #卡车加速
+		cost = 100
+		fire_only_once = yes
+		available = {
+			or = {
+				amount_research_slots > 5
+				has_manpower > 15000000
+				industrial_complex > 140
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				amount_research_slots > 5
+				has_manpower > 15000000
+				industrial_complex > 140
+			}
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_accelerate_mission = yes #所有任务循环 -5 天（T037 抽取）
+		}
+	}
+	##Made In Heaven
+	sinodc_dec_capacity_accelerate_3 = {
+		icon = generic_motorized #卡车加速
+		cost = 100
+		fire_only_once = yes
+		available = {
+			industrial_complex > 999
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			industrial_complex > 999
+		}
+		priority = 6
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			sinodc_accelerate_mission = yes #所有任务循环 -5 天（T037 抽取）
+		}
+	}
+}

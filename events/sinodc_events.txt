@@ -1,0 +1,145 @@
+add_namespace = sinodc_event
+
+#开局设置
+country_event = {
+	id = sinodc_event.1
+	title = sinodc_event.1.t
+	desc = sinodc_event.1.desc
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = { #允许所有 AI 使用
+		name = sinodc_event.1.a
+		set_global_flag = sinodc_fla_pp_ai_all
+		set_global_flag = sinodc_fla_factory_ai_all
+		set_global_flag = sinodc_fla_mp_ai_all
+		set_global_flag = sinodc_fla_resources_ai_all
+		set_global_flag = sinodc_fla_type_ai_all
+		clr_global_flag = sinodc_fla_pp_ai_only_subject
+		clr_global_flag = sinodc_fla_factory_ai_only_subject
+		clr_global_flag = sinodc_fla_mp_ai_only_subject
+		clr_global_flag = sinodc_fla_resources_ai_only_subject
+		clr_global_flag = sinodc_fla_type_ai_only_subject
+		sinodc_detect_compat = yes #识别 KR（T037-3 抽取）
+	}
+	option = { #仅允许玩家附属国使用
+		name = sinodc_event.1.b
+		set_global_flag = sinodc_fla_pp_ai_only_subject
+		set_global_flag = sinodc_fla_factory_ai_only_subject
+		set_global_flag = sinodc_fla_mp_ai_only_subject
+		set_global_flag = sinodc_fla_resources_ai_only_subject
+		set_global_flag = sinodc_fla_type_ai_only_subject
+		clr_global_flag = sinodc_fla_pp_ai_all
+		clr_global_flag = sinodc_fla_factory_ai_all
+		clr_global_flag = sinodc_fla_mp_ai_all
+		clr_global_flag = sinodc_fla_resources_ai_all
+		clr_global_flag = sinodc_fla_type_ai_all
+		sinodc_detect_compat = yes #识别 KR（T037-3 抽取）
+	}
+	option = { #禁止 AI 使用
+		name = sinodc_event.1.c
+		clr_global_flag = sinodc_fla_pp_ai_all
+		clr_global_flag = sinodc_fla_factory_ai_all
+		clr_global_flag = sinodc_fla_mp_ai_all
+		clr_global_flag = sinodc_fla_resources_ai_all
+		clr_global_flag = sinodc_fla_type_ai_all
+		clr_global_flag = sinodc_fla_pp_ai_only_subject
+		clr_global_flag = sinodc_fla_factory_ai_only_subject
+		clr_global_flag = sinodc_fla_mp_ai_only_subject
+		clr_global_flag = sinodc_fla_resources_ai_only_subject
+		clr_global_flag = sinodc_fla_type_ai_only_subject
+		sinodc_detect_compat = yes #识别 KR（T037-3 抽取）
+	}
+}
+#成为理想城（T069）：由 sinodc_ideal_city_check 弹，确认按钮才挂州修正
+country_event = {
+	id = sinodc_event.2
+	title = sinodc_event.2.t
+	desc = sinodc_event.2.d
+	picture = GFX_report_event_DEN_celebration #复用本体事件图（城市广场庆典，配成城喜报）
+	is_triggered_only = yes
+	option = { #确认成为理想城
+		name = sinodc_event.2.a
+		event_target:sinodc_ideal_notice_state = { #州参数经 event_target 传入（T070-B 复原）
+			clr_state_flag = sinodc_sfla_ideal_city_pending #理想城（事件已弹）
+			clr_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T070-D：成城即清，别再挂优先/选址高亮）
+			add_dynamic_modifier = { modifier = sinodc_dym_ideal_city } #理想城修正
+		}
+	}
+}
+#资源开发满 12 轮：钢铁（T091）
+country_event = {
+	id = sinodc_event.3
+	title = sinodc_event.3.t
+	desc = sinodc_event.3.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.3.a
+	}
+}
+#资源开发满 12 轮：钨（T091）
+country_event = {
+	id = sinodc_event.4
+	title = sinodc_event.4.t
+	desc = sinodc_event.4.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.4.a
+	}
+}
+#资源开发满 12 轮：铬（T091）
+country_event = {
+	id = sinodc_event.5
+	title = sinodc_event.5.t
+	desc = sinodc_event.5.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.5.a
+	}
+}
+#资源开发满 12 轮：铝（T091）
+country_event = {
+	id = sinodc_event.6
+	title = sinodc_event.6.t
+	desc = sinodc_event.6.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.6.a
+	}
+}
+#资源开发满 12 轮：橡胶（T091）
+country_event = {
+	id = sinodc_event.7
+	title = sinodc_event.7.t
+	desc = sinodc_event.7.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.7.a
+	}
+}
+#资源开发满 12 轮：石油（T091）
+country_event = {
+	id = sinodc_event.8
+	title = sinodc_event.8.t
+	desc = sinodc_event.8.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.8.a
+	}
+}
+#资源开发满 12 轮：煤炭（T091）
+country_event = {
+	id = sinodc_event.9
+	title = sinodc_event.9.t
+	desc = sinodc_event.9.d
+	picture = GFX_report_event_generic_factory #本体厂房事件图（T064-B 用过）
+	is_triggered_only = yes
+	option = { #确认
+		name = sinodc_event.9.a
+	}
+}
