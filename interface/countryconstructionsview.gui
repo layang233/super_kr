@@ -179,6 +179,7 @@ guiTypes = {
 
 					containerWindowType = {
 						name = "coal_const_slot"
+						orientation = "CENTER_UP"
 						position = { x = 0 y = 4 }
 						size = { width = 70 height = 31 }
 

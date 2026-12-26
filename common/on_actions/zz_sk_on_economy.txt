@@ -18,6 +18,10 @@ on_actions = {
 				# Use random_country so global arrays load exactly once even in multiplayer or pure observe mode
 				random_country = {
 					load_oob = zz_sk_bice_array_generation
+					if = {
+						limit = { date < 1936.1.2 }
+						zz_sk_adjust_opening_capacity = yes
+					}
 				}
 			}
 			log = "SK startup: arrays loaded"
@@ -71,7 +75,6 @@ on_actions = {
 					limit = { is_ai = no }
 					set_country_flag = player
 					set_country_flag = ui_show_main_menu
-					set_variable = { ui_topbar_update = 0 }
 					add_to_variable = { ui_refinery = 1 }
 				}
 			}
@@ -98,14 +101,18 @@ on_actions = {
 				set_technology = { zz_sk_building_tech = 1 popup = no }
 			}
 			if = {
-				limit = {
-					is_ai = yes
-					NOT = { has_idea = zz_sk_assembly_ai_cheat }
+				limit = { is_ai = yes }
+				if = {
+					limit = { NOT = { has_idea = zz_sk_assembly_ai_cheat } }
+					add_ideas = zz_sk_assembly_ai_cheat
 				}
-				add_ideas = zz_sk_assembly_ai_cheat
 			}
-			if = {
-				limit = { is_ai = no }
+			else = {
+				# Recompute real balances when a player takes over an AI country.
+				if = {
+					limit = { has_idea = zz_sk_assembly_ai_cheat }
+					remove_ideas = zz_sk_assembly_ai_cheat
+				}
 				zz_sk_sync_tech_bonuses = yes
 			}
 
@@ -136,23 +143,18 @@ on_actions = {
 					update_state_mechanics = yes
 				}
 				zz_sk_default_refinery_assignment = yes
-				if = {
-					limit = { is_ai = no }
-					add_to_variable = { ui_refinery = 1 }
-				}
+			}
+			else_if = {
+				# Initialization already performed this scan for new countries.
+				limit = { is_ai = no }
+				update_state_mechanics = yes
 			}
 
+			update_resource_conversion_daily = yes
 			if = {
-				limit = { is_ai = yes }
-				update_resource_conversion_daily = yes
-			}
-			else = {
-				update_state_mechanics = yes
-				update_resource_conversion_daily = yes
+				limit = { is_ai = no }
 				zz_sk_update_lack_of_fuel = yes
 			}
-
-			add_to_variable = { ui_topbar_update = 1 }
 		}
 	}
 

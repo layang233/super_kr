@@ -22,7 +22,7 @@ state = {
 		victory_points = { 9471 10 }
 
 		buildings = {
-			air_assembly = 1
+			air_assembly = 2
 			infrastructure = 3
 			arms_factory = 2
 			industrial_complex = 6

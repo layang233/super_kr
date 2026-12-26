@@ -21,7 +21,9 @@ state = {
 		victory_points = { 9522 1 } #Aachen
 
 		buildings = {
-			air_assembly = 2
+			tank_assembly = 1
+			engine_assembly = 2
+			air_assembly = 3
 			infrastructure = 4
 			arms_factory = 5
 			industrial_complex = 6

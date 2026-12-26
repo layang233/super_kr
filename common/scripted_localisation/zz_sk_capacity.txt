@@ -1,0 +1,57 @@
+# Match Get*ProductionConsumed. resource_consumed counts fulfilled demand only.
+# Net can be negative, so only the positive remainder adds to delivered supply.
+defined_text = {
+    name = SKEngineSupply
+    text = {
+        trigger = {
+            set_temp_variable = { t = resource@engine_production }
+            clamp_temp_variable = { var = t min = 0 }
+            add_to_temp_variable = { t = resource_consumed@engine_production }
+        }
+        localization_key = tG06235
+    }
+}
+defined_text = {
+    name = SKArtillerySupply
+    text = {
+        trigger = {
+            set_temp_variable = { t = resource@artillery_production }
+            clamp_temp_variable = { var = t min = 0 }
+            add_to_temp_variable = { t = resource_consumed@artillery_production }
+        }
+        localization_key = tG06235
+    }
+}
+defined_text = {
+    name = SKTankSupply
+    text = {
+        trigger = {
+            set_temp_variable = { t = resource@tank_production }
+            clamp_temp_variable = { var = t min = 0 }
+            add_to_temp_variable = { t = resource_consumed@tank_production }
+        }
+        localization_key = tG06235
+    }
+}
+defined_text = {
+    name = SKAirSupply
+    text = {
+        trigger = {
+            set_temp_variable = { t = resource@air_production }
+            clamp_temp_variable = { var = t min = 0 }
+            add_to_temp_variable = { t = resource_consumed@air_production }
+        }
+        localization_key = tG06235
+    }
+}
+defined_text = {
+    name = SKCapitalSupply
+    text = {
+        trigger = {
+            set_temp_variable = { t = resource@shipyard_capital }
+            clamp_temp_variable = { var = t min = 0 }
+            add_to_temp_variable = { t = resource_consumed@shipyard_capital }
+        }
+        localization_key = tG06235
+    }
+}
