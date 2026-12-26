@@ -50,7 +50,6 @@ instant_effect = {
 # GFX_buildings_strip with global.building_frame@<building>.
 instant_effect = {
 	clear_array = global.buildings
-	clear_array = global.buildings_frame
 
 	add_to_array = { global.buildings = token:infrastructure }
 	add_to_array = { global.buildings = token:air_base }

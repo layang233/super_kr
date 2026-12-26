@@ -1,0 +1,557 @@
+#增加政治点pp
+defined_text = {
+	name = sinodc_tip_setup_pp
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_pp_ai_all #允许所有ai
+		}
+		localization_key = sinodc_tip_ai_all
+	}
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_pp_ai_only_subject #仅允许附属国ai
+		}
+		localization_key = sinodc_tip_ai_only_subject
+	}
+	text = {
+		localization_key = sinodc_tip_ai_never
+	}
+}
+
+#建造建筑
+defined_text = {
+	name = sinodc_tip_setup_factory
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_factory_ai_all #允许所有ai
+		}
+		localization_key = sinodc_tip_ai_all
+	}
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_factory_ai_only_subject #仅允许附属国ai
+		}
+		localization_key = sinodc_tip_ai_only_subject
+	}
+	text = {
+		localization_key = sinodc_tip_ai_never
+	}
+}
+
+#发展人口
+defined_text = {
+	name = sinodc_tip_setup_mp
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_mp_ai_all #允许所有ai
+		}
+		localization_key = sinodc_tip_ai_all
+	}
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_mp_ai_only_subject #仅允许附属国ai
+		}
+		localization_key = sinodc_tip_ai_only_subject
+	}
+	text = {
+		localization_key = sinodc_tip_ai_never
+	}
+}
+
+#发展资源
+defined_text = {
+	name = sinodc_tip_setup_resources
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_resources_ai_all #允许所有ai
+		}
+		localization_key = sinodc_tip_ai_all
+	}
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_resources_ai_only_subject #仅允许附属国ai
+		}
+		localization_key = sinodc_tip_ai_only_subject
+	}
+	text = {
+		localization_key = sinodc_tip_ai_never
+	}
+}
+
+#地区改造
+defined_text = {
+	name = sinodc_tip_setup_state
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_type_ai_all #允许所有ai
+		}
+		localization_key = sinodc_tip_ai_all
+	}
+	text = {
+		trigger = {
+			has_global_flag = sinodc_fla_type_ai_only_subject #仅允许附属国ai
+		}
+		localization_key = sinodc_tip_ai_only_subject
+	}
+	text = {
+		localization_key = sinodc_tip_ai_never
+	}
+}
+
+#T112：启停合一——决议标题随状态变（已开＝停止 / 未开＝开始）
+#每个 sinodc_tip_toggle_* 对应一条合体决议；两个分支都指向现成的动词前缀键，
+#不新建文案，避免两语各写一份重复文本。
+defined_text = {
+	name = sinodc_tip_toggle_add_pp
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_add_pp_start #已开
+		}
+		localization_key = sinodc_dec_pp_stop
+	}
+	text = {
+		localization_key = sinodc_dec_pp_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_add_mp
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_add_mp_start #已开
+		}
+		localization_key = sinodc_dec_mp_stop
+	}
+	text = {
+		localization_key = sinodc_dec_mp_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_infrastructure
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_infrastructure_start #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_industrial_complex_0
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_industrial_complex_start_0 #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_industrial_complex
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_industrial_complex_start #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_arms_factory
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_arms_factory_start #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_dockyard
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_dockyard_start #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_air
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_air_start #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_antiair
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_antiair_start #已开
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_steel
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_steel_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_tungsten
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_tungsten_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_chromium
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_chromium_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_aluminium
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_aluminium_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_rubber
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_rubber_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_oil
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_oil_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_develop_coal
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_develop_coal_start #已开
+		}
+		localization_key = sinodc_dec_add_stop
+	}
+	text = {
+		localization_key = sinodc_dec_add_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_state_category_upgrade_0
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start_0 #已开
+		}
+		localization_key = sinodc_dec_stop
+	}
+	text = {
+		localization_key = sinodc_dec_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_state_category_upgrade
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start #已开
+		}
+		localization_key = sinodc_dec_stop
+	}
+	text = {
+		localization_key = sinodc_dec_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_state_category_upgrade_2
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start_2 #已开
+		}
+		localization_key = sinodc_dec_stop
+	}
+	text = {
+		localization_key = sinodc_dec_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_state_category_upgrade_3
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start_3 #已开
+		}
+		localization_key = sinodc_dec_stop
+	}
+	text = {
+		localization_key = sinodc_dec_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_merging_industrial_complex
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_merging_industrial_complex_start #已开
+		}
+		localization_key = sinodc_dec_merging_stop
+	}
+	text = {
+		localization_key = sinodc_dec_merging_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_merging_arms_factory
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_merging_arms_factory_start #已开
+		}
+		localization_key = sinodc_dec_merging_stop
+	}
+	text = {
+		localization_key = sinodc_dec_merging_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_merging_dockyard
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_merging_dockyard_start #已开
+		}
+		localization_key = sinodc_dec_merging_stop
+	}
+	text = {
+		localization_key = sinodc_dec_merging_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_steel_refinery
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_steel_refinery_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_aluminium_refinery
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_aluminium_refinery_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_synthetic_rubber_refinery
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_artillery_assembly
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_artillery_assembly_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_engine_assembly
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_engine_assembly_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_tank_assembly
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_tank_assembly_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_air_assembly
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_air_assembly_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_power_plant
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_power_plant_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_hydro_power
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_hydro_power_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_storage
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_storage_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_shipyard
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_shipyard_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}
+
+defined_text = {
+	name = sinodc_tip_toggle_build_subyard
+	text = {
+		trigger = {
+			has_country_flag = sinodc_fla_build_subyard_start
+		}
+		localization_key = sinodc_dec_build_stop
+	}
+	text = {
+		localization_key = sinodc_dec_build_start
+	}
+}

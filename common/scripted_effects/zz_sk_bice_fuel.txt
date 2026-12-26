@@ -33,8 +33,14 @@ zz_sk_update_lack_of_fuel = {
 			add_to_array = { alerts_sender = THIS }
 		}
 
-		set_temp_variable = { t = fuel_k }
-		divide_temp_variable = { t = fuel_min }
+		set_temp_variable = { t = 1 }
+		if = {
+			limit = {
+				check_variable = { fuel_min > 0 }
+			}
+			set_temp_variable = { t = fuel_k }
+			divide_temp_variable = { t = fuel_min }
+		}
 
 		set_variable = { lack_of_fuel_target = 1 }
 		subtract_from_variable = { lack_of_fuel_target = t }
@@ -50,7 +56,7 @@ zz_sk_update_lack_of_fuel = {
 			add_to_variable = { lack_of_fuel = growth }
 			clamp_variable = { var = lack_of_fuel max = lack_of_fuel_target }
 		}
-		else = { #decay
+		else_if = { #decay
 			limit = {
 				check_variable = { lack_of_fuel_target < lack_of_fuel }
 			}

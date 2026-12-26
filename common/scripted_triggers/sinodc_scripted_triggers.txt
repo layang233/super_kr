@@ -1,0 +1,189 @@
+sinodc_compatibility_1 = { #Super KR 固定 KR 品类链，不再依赖开局识别 global flag
+	always = yes
+}
+sinodc_state_category_allow_up = { #允许使用地区改造，有地区可以改
+	any_owned_state = {
+		is_core_of = ROOT
+		is_controlled_by = ROOT
+		not = {
+			sinodc_state_category_is_max = yes #地区类型已是最大
+		}
+	}
+}
+sinodc_state_category_cannot_up = { #不能使用地区改造
+	all_controlled_state = {
+		or = {
+			not = {
+				is_core_of = root
+			}
+			not = {
+				is_owned_by = root
+			}
+			sinodc_state_category_is_max = yes #地区类型已是最大
+		}
+	}
+}
+sinodc_state_category_is_max = { #地区类型已是最大（原版 megalopolis / KR twelve / PB large_megacity）
+	# 这个是修改什么的（T038-3）：allow_up / cannot_up / not_max 三处原先各写一遍「满级」判定，现抽到一处。
+	# 原版无 twelve、KR 无 megalopolis —— 引擎静态校验给无效名记一行 Invalid category、该判定恒假，
+	# 所以 or 起来恰好自动适配两边，不必再写 sinodc_compatibility_1 的 if/else
+	# （compat 现在只读开局落的 global flag，州作用域随调随判，没有额外扫描开销）。
+	has_state_category = twelve
+}
+sinodc_state_category_not_max = { #地区类型不是最大
+	#not 块内默认 AND，不包 or 等于“两者都不是”恒真 → 满级地块会被当可升级
+	not = {
+		sinodc_state_category_is_max = yes #地区类型已是最大
+	}
+}
+# T030：电网自动化已下架（两座电网每州二选一互斥，玩家手动建即可）；以下整段注释保留，恢复时取消注释即可
+# sinodc_state_grid_free = { #该州还能再建一座电网建筑（强化电网/大容量电网二选一）
+# 	is_core_of = ROOT
+# 	is_owned_and_controlled_by = ROOT
+# 	energy_infrastructure < 1
+# 	industrial_infrastructure < 1
+# 	free_building_slots = { building = energy_infrastructure size > 0 }
+# }
+
+sinodc_any_task_running = { #是否有任何自动化任务在运行（任务管理页的显示条件）
+	or = {
+		has_country_flag = sinodc_fla_add_pp_start
+		has_country_flag = sinodc_fla_add_mp_start
+		has_country_flag = sinodc_fla_build_infrastructure_start
+		has_country_flag = sinodc_fla_build_industrial_complex_start_0
+		has_country_flag = sinodc_fla_build_industrial_complex_start
+		has_country_flag = sinodc_fla_build_arms_factory_start
+		has_country_flag = sinodc_fla_build_dockyard_start
+		has_country_flag = sinodc_fla_build_air_start
+		has_country_flag = sinodc_fla_build_antiair_start
+# 		has_country_flag = sinodc_fla_build_energy_infrastructure_start
+# 		has_country_flag = sinodc_fla_build_industrial_infrastructure_start
+		has_country_flag = sinodc_fla_develop_steel_start
+		has_country_flag = sinodc_fla_develop_tungsten_start
+		has_country_flag = sinodc_fla_develop_chromium_start
+		has_country_flag = sinodc_fla_develop_aluminium_start
+		has_country_flag = sinodc_fla_develop_rubber_start
+		has_country_flag = sinodc_fla_develop_oil_start
+		has_country_flag = sinodc_fla_develop_coal_start
+		has_country_flag = sinodc_fla_state_category_upgrade_start_0
+		has_country_flag = sinodc_fla_state_category_upgrade_start
+		has_country_flag = sinodc_fla_state_category_upgrade_start_2
+		has_country_flag = sinodc_fla_state_category_upgrade_start_3
+		has_country_flag = sinodc_fla_merging_industrial_complex_start
+		has_country_flag = sinodc_fla_merging_arms_factory_start
+		has_country_flag = sinodc_fla_merging_dockyard_start
+		has_country_flag = sinodc_fla_build_steel_refinery_start
+		has_country_flag = sinodc_fla_build_aluminium_refinery_start
+		has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+		has_country_flag = sinodc_fla_build_artillery_assembly_start
+		has_country_flag = sinodc_fla_build_engine_assembly_start
+		has_country_flag = sinodc_fla_build_tank_assembly_start
+		has_country_flag = sinodc_fla_build_air_assembly_start
+		has_country_flag = sinodc_fla_build_power_plant_start
+		has_country_flag = sinodc_fla_build_hydro_power_start
+		has_country_flag = sinodc_fla_build_storage_start
+		has_country_flag = sinodc_fla_build_shipyard_start
+		has_country_flag = sinodc_fla_build_subyard_start
+	}
+}
+# T038-1：AI 许可（设置页 5 条三态决议各维护一对 global flag，三态互斥）
+#   _ai_all          → 允许所有 AI
+#   _ai_only_subject → 只允许「宗主国是玩家」的附属国 AI（is_subject + OVERLORD is_ai = no）
+#   两个都没置位      → 谁都不许
+# 抽出前：每个决议的 ai_will_do 写两段 modifier（10 行）；抽出后 1 段（4 行），改判定只改这里。
+sinodc_ai_pp_allow = { #AI 许可_政治点（sinodc_dec_ai_pp 控制）
+	or = {
+		has_global_flag = sinodc_fla_pp_ai_all #允许所有ai
+		and = {
+			has_global_flag = sinodc_fla_pp_ai_only_subject #允许玩家附属国
+			is_subject = yes
+			OVERLORD = { is_ai = no }
+		}
+	}
+}
+sinodc_ai_factory_allow = { #AI 许可_建造（sinodc_dec_ai_factory 控制）
+	or = {
+		has_global_flag = sinodc_fla_factory_ai_all #允许所有ai
+		and = {
+			has_global_flag = sinodc_fla_factory_ai_only_subject #允许玩家附属国
+			is_subject = yes
+			OVERLORD = { is_ai = no }
+		}
+	}
+}
+sinodc_ai_mp_allow = { #AI 许可_人口（sinodc_dec_ai_mp 控制）
+	or = {
+		has_global_flag = sinodc_fla_mp_ai_all #允许所有ai
+		and = {
+			has_global_flag = sinodc_fla_mp_ai_only_subject #允许玩家附属国
+			is_subject = yes
+			OVERLORD = { is_ai = no }
+		}
+	}
+}
+sinodc_ai_resources_allow = { #AI 许可_资源（sinodc_dec_ai_resources 控制）
+	or = {
+		has_global_flag = sinodc_fla_resources_ai_all #允许所有ai
+		and = {
+			has_global_flag = sinodc_fla_resources_ai_only_subject #允许玩家附属国
+			is_subject = yes
+			OVERLORD = { is_ai = no }
+		}
+	}
+}
+sinodc_ai_type_allow = { #AI 许可_地区改造（sinodc_dec_ai_type 控制）
+	or = {
+		has_global_flag = sinodc_fla_type_ai_all #允许所有ai
+		and = {
+			has_global_flag = sinodc_fla_type_ai_only_subject #允许玩家附属国
+			is_subject = yes
+			OVERLORD = { is_ai = no }
+		}
+	}
+}
+# T038-2：改造点支付判定（x/1、x/2、x/3、x/4 四档）
+# 原来每个决议的 available 里都写 4 行 custom_trigger_tooltip，抽出后 1 行调用。
+# tooltip 必须留在 CTT 里——裸写 check_variable 会把「当前改造点：3/2」降级成裸表达式。
+sinodc_dcp_pay_1 = { #改造点 ≥ 1 才能点（tooltip 显示 当前/1）
+	custom_trigger_tooltip = {
+		tooltip = sinodc_tip_dcp_1 #x/1
+		check_variable = { sinodc_var_dcp > 0 } #检查改造点数量
+	}
+}
+sinodc_dcp_pay_2 = { #改造点 ≥ 2 才能点（tooltip 显示 当前/2）
+	custom_trigger_tooltip = {
+		tooltip = sinodc_tip_dcp_2 #x/2
+		check_variable = { sinodc_var_dcp > 1 } #检查改造点数量
+	}
+}
+
+sinodc_dcp_pay_3 = { #改造点 ≥ 3 才能点（tooltip 显示 当前/3）
+	custom_trigger_tooltip = {
+		tooltip = sinodc_tip_dcp_3 #x/3
+		check_variable = { sinodc_var_dcp > 2 } #检查改造点数量
+	}
+}
+sinodc_dcp_pay_4 = { #改造点 ≥ 4 才能点（tooltip 显示 当前/4）
+	custom_trigger_tooltip = {
+		tooltip = sinodc_tip_dcp_4 #x/4
+		check_variable = { sinodc_var_dcp > 3 } #检查改造点数量
+	}
+}
+sinodc_ideal_city_dev_ready = { #州作用域：州类型满级 + 基建/空军基地/防空/建筑槽全满（T069）
+	is_core_of = ROOT
+	is_owned_and_controlled_by = ROOT
+	sinodc_state_category_is_max = yes #地区类型已是最大
+	free_building_slots = { building = infrastructure size < 1 }
+	free_building_slots = { building = air_base size < 1 }
+	free_building_slots = { building = anti_air_building size < 1 }
+	free_building_slots = { building = industrial_complex size < 1 }
+}
+sinodc_ideal_city_ready = { #州作用域：已达标 + 还没成城、没在等确认（T069；T070-D 起不再要求候选）
+	sinodc_ideal_city_dev_ready = yes #五项全满（T069）
+	not = {
+		has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } #已是理想城（T070-B：修正即成城）
+	}
+	not = {
+		has_state_flag = sinodc_sfla_ideal_city_pending #事件已弹
+	}
+}

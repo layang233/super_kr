@@ -1093,6 +1093,10 @@ update_state_mechanics = {
 				add_to_temp_variable = { _sk_m0 = 1 }
 				set_temp_variable = { local = _sk_m0 }
 					
+				add_to_variable = { PREV.num_civilian_factories_damaged = damaged_building_level@industrial_complex }
+				add_to_variable = { PREV.num_military_factories_damaged = damaged_building_level@arms_factory }
+				add_to_variable = { PREV.num_naval_factories_damaged = damaged_building_level@dockyard }
+
 				set_temp_variable = { _sk_m0 = building_level@industrial_complex }
 				multiply_temp_variable = { _sk_m0 = local }
 				add_to_variable = { PREV.num_owned_civilian_factories = _sk_m0 }
@@ -1215,9 +1219,18 @@ update_state_mechanics = {
 
 				## infra
 
-				set_temp_variable = { _sk_m0 = building_level@infrastructure }
+				set_temp_variable = { _sk_m0 = non_damaged_building_level@infrastructure }
 				multiply_temp_variable = { _sk_m0 = local }
 				add_to_temp_variable = { num_infra = _sk_m0 }
+
+				## coastal
+
+				if = {
+					limit = {
+						is_coastal = yes
+					}
+					add_to_variable = { PREV.num_coastal_states = 1 }
+				}
 
 			}
 			
@@ -1394,6 +1407,15 @@ update_state_mechanics = {
 				multiply_temp_variable = { _sk_m0 = local }
 				add_to_temp_variable = { num_infra = _sk_m0 }
 
+				## coastal
+
+				if = {
+					limit = {
+						is_coastal = yes
+					}
+					add_to_variable = { PREV.num_coastal_states = 1 }
+				}
+
 			}
 			
 			## MISC 
@@ -1532,6 +1554,7 @@ ai_update_resource_conversion = {
 	}
 	else = {
 		clear_variable = num_refinery@fuel
+		clear_variable = num_refinery_assigned@fuel
 	}
 	
 	if = {
@@ -1542,6 +1565,7 @@ ai_update_resource_conversion = {
 	}
 	else = {
 		clear_variable = num_refinery@rubber
+		clear_variable = num_refinery_assigned@rubber
 	}
 
 	set_steel_recipe = yes
@@ -1570,6 +1594,7 @@ ai_update_resource_conversion = {
 	set_temp_variable = { ai_steel_need = resource_consumed@steel }
 	set_temp_variable = {steel_export_ratio = 1}
 	subtract_from_temp_variable = {steel_export_ratio = modifier@min_export}
+	clamp_temp_variable = { var = steel_export_ratio min = 0.05 max = 1 }
 	divide_temp_variable = { ai_steel_need = steel_export_ratio}
 	divide_temp_variable = { ai_steel_need = steel_output }
 	add_to_temp_variable = { ai_steel_need = 0.5 } # math so it always rounds up
@@ -1616,6 +1641,7 @@ ai_update_resource_conversion = {
 	set_temp_variable = { ai_alu_need = resource_consumed@aluminium }
 	set_temp_variable = {alu_export_ratio = 1}
 	subtract_from_temp_variable = {alu_export_ratio = modifier@min_export}
+	clamp_temp_variable = { var = alu_export_ratio min = 0.05 max = 1 }
 	divide_temp_variable = { ai_alu_need = alu_export_ratio}
 	divide_temp_variable = { ai_alu_need = aluminium_output }
 	add_to_temp_variable = { ai_alu_need = 0.5 } # math so it always rounds up
@@ -1760,6 +1786,7 @@ update_steel_conversion = {
 		subtract_from_temp_variable = { _sk_m2 = modifier@refinery_resilience }
 		clamp_temp_variable = { var = _sk_m2 min = 0.5 max = 999999 }
 		multiply_temp_variable = { _sk_m1 = _sk_m2 }
+		set_temp_variable = { damaged = _sk_m1 }
 		subtract_from_temp_variable = { _sk_m0 = _sk_m1 }
 		set_temp_variable = { max_output = _sk_m0 }
 		
@@ -1934,7 +1961,6 @@ update_steel_conversion = {
 						clamp_temp_variable = { var = state_num_conversions max = num_conversions }
 						add_to_temp_variable = { num_conversions = ct }
 						
-						set_building_level = { type = steel_max_output level = var:state_num_conversions instant_build = yes }
 						set_building_level = { type = steel_max_output level = var:state_num_conversions instant_build = yes }
 						if = {
 							limit = {
@@ -2152,6 +2178,7 @@ update_aluminium_conversion = {
 		subtract_from_temp_variable = { _sk_m2 = modifier@refinery_resilience }
 		clamp_temp_variable = { var = _sk_m2 min = 0.5 max = 999999 }
 		multiply_temp_variable = { _sk_m1 = _sk_m2 }
+		set_temp_variable = { damaged = _sk_m1 }
 		subtract_from_temp_variable = { _sk_m0 = _sk_m1 }
 		set_temp_variable = { max_output = _sk_m0 }
 		
@@ -2203,6 +2230,7 @@ update_aluminium_conversion = {
 				subtract_from_temp_variable = { _sk_m0 = resource_exported@var:v }
 				add_to_temp_variable = { _sk_m0 = resource_imported@var:v }
 				subtract_from_temp_variable = { _sk_m0 = train_use@var:v }
+				subtract_from_temp_variable = { _sk_m0 = conversion_use_@var:v }
 				clamp_temp_variable = { var = _sk_m0 min = 0 max = 999999 }
 				round_temp_variable = _sk_m0
 				set_temp_variable = { max_value = _sk_m0 }
@@ -2317,7 +2345,6 @@ update_aluminium_conversion = {
 						clamp_temp_variable = { var = state_num_conversions max = num_conversions }
 						add_to_temp_variable = { num_conversions = ct }
 						
-						set_building_level = { type = aluminium_max_output level = var:state_num_conversions instant_build = yes }
 						set_building_level = { type = aluminium_max_output level = var:state_num_conversions instant_build = yes }
 						if = {
 							limit = {
@@ -2524,6 +2551,7 @@ update_fuel_conversion = {
 		subtract_from_temp_variable = { _sk_m2 = modifier@refinery_resilience }
 		clamp_temp_variable = { var = _sk_m2 min = 0.5 max = 999999 }
 		multiply_temp_variable = { _sk_m1 = _sk_m2 }
+		set_temp_variable = { damaged = _sk_m1 }
 		subtract_from_temp_variable = { _sk_m0 = _sk_m1 }
 		set_temp_variable = { max_output = _sk_m0 }
 		
@@ -2668,7 +2696,6 @@ update_fuel_conversion = {
 						clamp_temp_variable = { var = state_num_conversions max = num_conversions }
 						
 						set_building_level = { type = fuel_max_output level = var:state_num_conversions instant_build = yes }
-						set_building_level = { type = fuel_max_output level = var:state_num_conversions instant_build = yes }
 						
 						subtract_from_temp_variable = { num_conversions = state_num_conversions }
 						add_to_temp_variable = { num_active_conversions = state_num_conversions }
@@ -2728,6 +2755,7 @@ update_rubber_conversion = {
 		subtract_from_temp_variable = { _sk_m2 = modifier@refinery_resilience }
 		clamp_temp_variable = { var = _sk_m2 min = 0.5 max = 999999 }
 		multiply_temp_variable = { _sk_m1 = _sk_m2 }
+		set_temp_variable = { damaged = _sk_m1 }
 		subtract_from_temp_variable = { _sk_m0 = _sk_m1 }
 		set_temp_variable = { max_output = _sk_m0 }
 		
@@ -2856,7 +2884,6 @@ update_rubber_conversion = {
 						clamp_temp_variable = { var = state_num_conversions max = num_conversions }
 						add_to_temp_variable = { num_conversions = ct }
 						
-						set_building_level = { type = rubber_max_output level = var:state_num_conversions instant_build = yes }
 						set_building_level = { type = rubber_max_output level = var:state_num_conversions instant_build = yes }
 						if = {
 							limit = {
@@ -3073,6 +3100,12 @@ steel_alloy_output = {
 		clear_variable = extra_output_from_alloy
 		clear_variable = alloy_input_target
 		clear_variable = alloy_input_actual
+		if = {
+			limit = {
+				has_dynamic_modifier = { modifier = steel_alloy }
+			}
+			remove_dynamic_modifier = { modifier = steel_alloy }
+		}
 	}
 	
 }
@@ -3212,6 +3245,7 @@ update_resource_assembly = {
 	set_temp_variable = { ap = 0 }
 	set_temp_variable = { production_share = 1 }
 	subtract_from_temp_variable = { production_share = modifier@min_export }
+	clamp_temp_variable = { var = production_share min = 0.05 max = 1 }
 
 	#Air assembly
 	if = {
@@ -3798,6 +3832,7 @@ update_train_coal_use = {
 		add_to_temp_variable = { _sk_m0 = export_offset@coal }
 		subtract_from_temp_variable = { _sk_m0 = resource_exported@coal }
 		add_to_temp_variable = { _sk_m0 = resource_imported@coal }
+		clamp_temp_variable = { var = _sk_m0 min = 0 max = 999999 }
 		set_temp_variable = { available = _sk_m0 }
 		
 		get_supply_vehicles_temp = { 
@@ -3817,6 +3852,7 @@ update_train_coal_use = {
 		
 		if = {
 			limit = {
+				check_variable = { coal_use > 0 }
 				check_variable = { coal_use > available }
 			}
 			set_variable = { train_use@coal = available }
@@ -3832,6 +3868,7 @@ update_train_coal_use = {
 		else = {
 			set_variable = { train_use@coal = coal_use }
 			set_variable = { train_use_target@coal = coal_use }
+			clear_variable = train_coal_deficit
 		}	
 		
 		if = { limit = { check_variable = { train_use@coal = 0 } } clear_variable = train_use@coal }
@@ -4103,23 +4140,28 @@ state_count_storage_buildings = {
 }
 
 state_check_civilian_fuel_use = {
-	set_temp_variable = { _sk_m0 = state_population_k }
-	multiply_temp_variable = { _sk_m0 = @CIV_FUEL_USE_PER_K_POP }
-	set_temp_variable = { _sk_m1 = building_level@industrial_complex }
-	multiply_temp_variable = { _sk_m1 = 0.4 }
-	set_temp_variable = { _sk_m2 = modifier@local_factories }
-	add_to_temp_variable = { _sk_m2 = 1 }
-	multiply_temp_variable = { _sk_m1 = _sk_m2 }
-	set_temp_variable = { _sk_m2 = state_population_k }
-	divide_temp_variable = { _sk_m2 = @CIV_FUEL_POP_SCALE_DIV }
-	divide_temp_variable = { _sk_m1 = _sk_m2 }
-	multiply_temp_variable = { _sk_m0 = _sk_m1 }
-	divide_temp_variable = { _sk_m0 = @CIV_FUEL_USE_SCALE_DIV }
-	set_temp_variable = { _sk_m1 = modifier@local_fuel_use }
-	add_to_temp_variable = { _sk_m1 = 1 }
-	multiply_temp_variable = { _sk_m0 = _sk_m1 }
-	clamp_temp_variable = { var = _sk_m0 min = 0 max = 999999 }
-	add_to_variable = { PREV.civilian_fuel_use = _sk_m0 }
+	if = {
+		limit = {
+			check_variable = { state_population_k > 0 }
+		}
+		set_temp_variable = { _sk_m0 = state_population_k }
+		multiply_temp_variable = { _sk_m0 = @CIV_FUEL_USE_PER_K_POP }
+		set_temp_variable = { _sk_m1 = building_level@industrial_complex }
+		multiply_temp_variable = { _sk_m1 = 0.4 }
+		set_temp_variable = { _sk_m2 = modifier@local_factories }
+		add_to_temp_variable = { _sk_m2 = 1 }
+		multiply_temp_variable = { _sk_m1 = _sk_m2 }
+		set_temp_variable = { _sk_m2 = state_population_k }
+		divide_temp_variable = { _sk_m2 = @CIV_FUEL_POP_SCALE_DIV }
+		divide_temp_variable = { _sk_m1 = _sk_m2 }
+		multiply_temp_variable = { _sk_m0 = _sk_m1 }
+		divide_temp_variable = { _sk_m0 = @CIV_FUEL_USE_SCALE_DIV }
+		set_temp_variable = { _sk_m1 = modifier@local_fuel_use }
+		add_to_temp_variable = { _sk_m1 = 1 }
+		multiply_temp_variable = { _sk_m0 = _sk_m1 }
+		clamp_temp_variable = { var = _sk_m0 min = 0 max = 999999 }
+		add_to_variable = { PREV.civilian_fuel_use = _sk_m0 }
+	}
 }
 
 adjust_civilian_fuel_use = {

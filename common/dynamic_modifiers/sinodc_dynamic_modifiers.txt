@@ -1,0 +1,236 @@
+##增加政治点
+sinodc_dym_add_pp = {
+	icon = GFX_idea_generic_political_support
+	political_power_gain = 0.1
+	political_power_factor = 0.1
+	consumer_goods_factor = 0.15
+}
+##促进人口发展
+sinodc_dym_add_mp = {
+	icon = GFX_idea_generic_manpower_bonus
+	consumer_goods_factor = 0.15
+	monthly_population = 0.5
+}
+##建设基础设施
+sinodc_dym_build_infrastructure = {
+	icon = GFX_idea_generic_build_infrastructure
+	civilian_factory_use = 5
+}
+##建设民用工厂-低效模式
+sinodc_dym_build_industrial_complex_0 = {
+	icon = GFX_idea_generic_goods_red_bonus
+	political_power_gain = -0.5
+	consumer_goods_factor = 0.3
+}
+##建设民用工厂
+sinodc_dym_build_industrial_complex = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 9
+}
+##建设军用工厂
+sinodc_dym_build_arms_factory = {
+	icon = GFX_modifiers_generic_military_industry
+	civilian_factory_use = 6
+}
+##建设海军船坞
+sinodc_dym_build_dockyard = {
+	icon = GFX_idea_generic_navy_bonus
+	civilian_factory_use = 5
+}
+##建设空军基地
+sinodc_dym_build_air = {
+	icon = GFX_idea_generic_air_bonus
+	civilian_factory_use = 3
+}
+##建设防空火炮
+sinodc_dym_build_antiair = {
+	icon = GFX_modifiers_generic_defense
+	civilian_factory_use = 3 #T049：与空军基地同档（原 5）
+}
+##发展铁矿资源
+sinodc_dym_develop_steel = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展钨矿资源
+sinodc_dym_develop_tungsten = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展铬矿资源
+sinodc_dym_develop_chromium = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展铝矿资源
+sinodc_dym_develop_aluminium = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展橡胶资源
+sinodc_dym_develop_rubber = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展石油资源
+sinodc_dym_develop_oil = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展煤炭资源
+sinodc_dym_develop_coal = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 2
+}
+##发展谷物资源（Pax Britannica 新增资源）
+##发展源石资源
+##发展钢铁资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_steel_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展钨资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_tungsten_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展铬资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_chromium_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展铝资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_aluminium_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展橡胶资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_rubber_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展石油资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_oil_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展煤炭资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+sinodc_dym_develop_coal_boost = {
+	icon = GFX_modifiers_increased_metal_production
+	civilian_factory_use = 4
+}
+##发展谷物资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+##发展源石资源-狂暴（T091：替代基础那条，二者只挂其一 → 民厂 4、产出 ×2，单位成本不变）
+##地区改造-低效模式
+sinodc_dym_state_category_upgrade_0 = {
+	icon = GFX_idea_generic_goods_red_bonus
+	political_power_gain = -0.5
+	consumer_goods_factor = 0.3
+}
+##地区改造I
+sinodc_dym_state_category_upgrade = {
+	icon = GFX_modifiers_generic_city_construction
+	civilian_factory_use = 10
+}
+##地区改造II
+sinodc_dym_state_category_upgrade_2 = {
+	icon = GFX_modifiers_generic_city_construction
+	civilian_factory_use = 10
+}
+##地区改造III
+sinodc_dym_state_category_upgrade_3 = {
+	icon = GFX_modifiers_generic_city_construction
+	civilian_factory_use = 10
+}
+##合并工厂_民用工厂
+sinodc_dym_merging_industrial_complex = {
+	icon = GFX_idea_generic_industrial_concern_1
+	civilian_factory_use = 3
+}
+##合并工厂_军用工厂
+sinodc_dym_merging_arms_factory = {
+	icon = GFX_idea_generic_industrial_concern_2
+	civilian_factory_use = 3
+}
+##合并工厂_海军船坞
+sinodc_dym_merging_dockyard = {
+	icon = GFX_idea_generic_industrial_concern_3
+	civilian_factory_use = 3
+}
+##理想城计划：指定州期间的州级修正（T064，state 作用域）
+sinodc_dym_ideal_city = {
+	icon = GFX_modifiers_generic_city_construction
+	supply_factor = 0.1 #州补给 +10%
+	recruitable_population_factor = 0.1 #可征召人力 +10%
+	local_resources_factor = 0.1 #资源获取 +10%
+}
+# T030：电网自动化已下架（两座电网每州二选一互斥，玩家手动建即可）；以下整段注释保留，恢复时取消注释即可
+# ##建设强化电网
+# sinodc_dym_build_energy_infrastructure = {
+# 	civilian_factory_use = 10
+# }
+# ##建设大容量电网
+# sinodc_dym_build_industrial_infrastructure = {
+# 	civilian_factory_use = 10
+# }
+
+##SK 新建筑：建设钢铁厂（T130）
+sinodc_dym_build_steel_refinery = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 6
+}
+##SK 新建筑：建设铝厂（T130）
+sinodc_dym_build_aluminium_refinery = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 6
+}
+##SK 新建筑：建设合成橡胶厂（T130）
+sinodc_dym_build_synthetic_rubber_refinery = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 8
+}
+##SK 新建筑：建设火炮铸造厂（T130）
+sinodc_dym_build_artillery_assembly = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 5
+}
+##SK 新建筑：建设发动机工厂（T130）
+sinodc_dym_build_engine_assembly = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 6
+}
+##SK 新建筑：建设坦克组装厂（T130）
+sinodc_dym_build_tank_assembly = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 8
+}
+##SK 新建筑：建设飞机组装厂（T130）
+sinodc_dym_build_air_assembly = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 8
+}
+##SK 新建筑：建设发电厂（T130）
+sinodc_dym_build_power_plant = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 5
+}
+##SK 新建筑：建设水力发电厂（T130）
+sinodc_dym_build_hydro_power = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 5
+}
+##SK 新建筑：建设资源仓库（T130）
+sinodc_dym_build_storage = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 4
+}
+##SK 新建筑：建设造船厂（T130）
+sinodc_dym_build_shipyard = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 7
+}
+##SK 新建筑：建设潜艇船坞（T130）
+sinodc_dym_build_subyard = {
+	icon = GFX_modifiers_generic_construction
+	civilian_factory_use = 5
+}

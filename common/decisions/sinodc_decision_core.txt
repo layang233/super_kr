@@ -1,0 +1,2567 @@
+sinodc_dec_core = { #工业化改造_核心
+	####################################################################################################
+	##调试（仅以 -debug 启动时可见）与开启
+	####################################################################################################
+	sinodc_dec_debug = {
+		priority = 8
+		visible = {
+			is_debug = yes
+		}
+		complete_effect = {
+			add_to_variable = {
+				sinodc_var_dcp = 10
+				tooltip = sinodc_tip_variable_dcp_add
+			}
+			add_to_variable = {
+				sinodc_var_dcp_max = 10
+			}
+			if = {
+				limit = {
+					check_variable = { sinodc_var_days_test > 0 } #调试_决议时间1
+				}
+				clear_variable = sinodc_var_days_test #调试_决议时间1
+			}
+			else = {
+				set_variable = { sinodc_var_days_test = 1 } #调试_决议时间1
+			}
+		}
+	}
+	sinodc_dec_develop_construction_start = { #开启工业化改造
+		icon = generic_industry #开启工业化改造
+		fire_only_once = yes
+		priority = 8
+		ai_will_do = {
+			factor = 100
+		}
+		complete_effect = {
+			set_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+			if = {
+				limit = {
+					is_ai = no
+				}
+				country_event = { id = sinodc_event.1 }
+				add_political_power = 20
+			}
+			add_to_variable = {
+				sinodc_var_dcp = 5
+				tooltip = sinodc_tip_variable_dcp_add
+			}
+			add_to_variable = {
+				sinodc_var_dcp_max = 5
+			}
+			set_variable = { sinodc_var_days_mission = 30 } #任务循环时间30
+			every_owned_state = { #开局就达标的地块直接成为理想城（T069）
+				limit = {
+					sinodc_ideal_city_dev_ready = yes #五项全满（T069）
+				}
+				add_dynamic_modifier = { modifier = sinodc_dym_ideal_city } #已达标的直接成城，不设候选旗（T070-B：修正即成城）
+			}
+		}
+	}
+	sinodc_dec_ideal_city_optional = { #理想城选址_开/关（T111：原 _not 合一）
+		icon = generic_form_nation #理想城选址插旗
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		available = {
+
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_country_flag = sinodc_fla_ideal_city_optional #理想城选址（开启中）（已开则本次＝关闭）
+				}
+				clr_country_flag = sinodc_fla_ideal_city_optional #理想城选址（开启中）
+			}
+			else = {
+				set_country_flag = sinodc_fla_ideal_city_optional #理想城选址（开启中）
+			}
+		}
+	}
+	sinodc_dec_ideal_city_add = { #理想城选址_列入候选（T122：合体拆两条，分清选与取消）
+		icon = generic_form_nation #理想城选址插旗
+		fire_only_once = no
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				is_core_of = ROOT #非候选州只许核心州
+				not = { has_state_flag = sinodc_sfla_ideal_city_site } #理想城候选
+				not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } } #已有理想城修正的州不可再选（T070）
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+			has_country_flag = sinodc_fla_ideal_city_optional #理想城选址（开启中）
+		}
+		complete_effect = {
+			from = {
+				set_state_flag = sinodc_sfla_ideal_city_site #理想城候选
+			}
+			sinodc_ideal_city_check = yes #指定即达标则立刻弹事件（T069）
+		}
+	}
+	sinodc_dec_ideal_city_remove = { #理想城选址_移出候选（T122）
+		icon = generic_break_treaty #撕旗撤销
+		fire_only_once = no
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_owned_and_controlled_by = ROOT
+				has_state_flag = sinodc_sfla_ideal_city_site #理想城候选：有旗才可点撤销
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+			has_country_flag = sinodc_fla_ideal_city_optional #理想城选址（开启中）
+		}
+		complete_effect = {
+			from = {
+				clr_state_flag = sinodc_sfla_ideal_city_site #理想城候选
+				clr_state_flag = sinodc_sfla_ideal_city_pending #理想城（等确认）
+			}
+		}
+	}
+	sinodc_dec_add_pp = { #增加政治点
+		icon = generic_political_address #政治点演讲台
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_add_pp_start #开始增加pp
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			not = { has_country_flag = sinodc_fla_add_pp_start } #开始增加pp
+		}
+		timeout_effect = { #过期时触发的效果
+			add_political_power = 20
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_add_pp #重新激活任务
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_add_pp }
+		}
+	}
+	sinodc_dec_add_mp = { #促进人口发展
+		icon = generic_welfare #人口民生
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_add_mp_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			not = { has_country_flag = sinodc_fla_add_mp_start }
+		}
+		timeout_effect = { #过期时触发的效果
+			add_manpower = 15000
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_add_mp
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_add_mp }
+		}
+	}
+	sinodc_dec_build_infrastructure = { #建设基础设施
+		icon = generic_construction #基建吊机
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_infrastructure_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_infrastructure_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = infrastructure size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = infrastructure size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T069）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = infrastructure size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T069）
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = infrastructure size > 0 }
+					}
+					add_building_construction = {
+						type = infrastructure
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_infrastructure
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_infrastructure }
+			clr_country_flag = sinodc_fla_build_infrastructure_start
+		}
+	}
+	sinodc_dec_build_industrial_complex_0 = { #建设民用工厂_低效模式
+		icon = generic_factory
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?45
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_industrial_complex_start_0
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_industrial_complex_start_0 }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = industrial_complex size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = { #有理想城候选：优先在候选州里做（T120）
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+					}
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_industrial_complex_0
+			if = {
+				limit = {
+					num_of_civilian_factories_available_for_projects > 9
+				}
+				set_country_flag = sinodc_fla_build_industrial_complex_0_ban #禁止低效
+				clr_country_flag = sinodc_fla_build_industrial_complex_start_0
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_industrial_complex }
+				set_country_flag = sinodc_fla_build_industrial_complex_start
+				activate_mission = sinodc_dec_build_industrial_complex
+			}
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 4 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_industrial_complex_0 }
+			clr_country_flag = sinodc_fla_build_industrial_complex_start_0
+		}
+	}
+	sinodc_dec_build_industrial_complex = { #建设民用工厂
+		icon = generic_factory
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_industrial_complex_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_industrial_complex_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = industrial_complex size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = { #有理想城候选：优先在候选州里做（T120）
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+					}
+					add_building_construction = {
+						type = industrial_complex
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_industrial_complex
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 3 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_industrial_complex }
+			clr_country_flag = sinodc_fla_build_industrial_complex_start
+		}
+	}
+	sinodc_dec_build_arms_factory = { #建设军用工厂
+		icon = generic_tank #军工厂坦克线
+		fire_only_once = no
+		priority = 5
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		activation = {
+			has_country_flag = sinodc_fla_build_arms_factory_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_arms_factory_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = arms_factory size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = { #有理想城候选：优先在候选州里做（T120）
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 }
+					}
+					add_building_construction = {
+						type = arms_factory
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_arms_factory
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_arms_factory }
+			clr_country_flag = sinodc_fla_build_arms_factory_start
+		}
+	}
+	sinodc_dec_build_dockyard = { #建设海军船坞
+		icon = generic_naval #船坞战列舰
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_dockyard_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_dockyard_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = dockyard size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = { #有理想城候选：优先在候选州里做（T120）
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = dockyard size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = dockyard size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+					}
+					add_building_construction = {
+						type = dockyard
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = dockyard size > 0 }
+					}
+					add_building_construction = {
+						type = dockyard
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_dockyard
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_dockyard }
+			clr_country_flag = sinodc_fla_build_dockyard_start
+		}
+	}
+	sinodc_dec_build_air = { #建设空军基地
+		icon = generic_air #空军基地战斗机
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_air_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_air_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = air_base size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_base size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T069）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_base size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T069）
+					}
+					add_building_construction = {
+						type = air_base
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_base size > 0 }
+					}
+					add_building_construction = {
+						type = air_base
+						level = 2
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_air
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = {
+				sinodc_var_dcp = 1
+				tooltip = sinodc_tip_variable_dcp_release
+			}
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_air }
+			clr_country_flag = sinodc_fla_build_air_start
+		}
+	}
+	sinodc_dec_build_antiair = { #建设防空火炮
+		icon = generic_fortification #防空碉堡
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_antiair_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_build_antiair_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						free_building_slots = { building = anti_air_building size < 1 }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = anti_air_building size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T069）
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = anti_air_building size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T069）
+					}
+					add_building_construction = {
+						type = anti_air_building
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = anti_air_building size > 0 }
+					}
+					add_building_construction = {
+						type = anti_air_building
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_build_antiair
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_antiair }
+			clr_country_flag = sinodc_fla_build_antiair_start
+		}
+	}
+# T030：电网自动化已下架（两座电网每州二选一互斥，玩家手动建即可）；以下整段注释保留，恢复时取消注释即可
+# 	sinodc_dec_build_energy_infrastructure = { #建设强化电网
+# 		icon = generic_factory
+# 		fire_only_once = no
+# 		is_good = yes
+# 		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+# 		priority = 5
+# 		activation = {
+# 			has_country_flag = sinodc_fla_build_energy_infrastructure_start
+# 		}
+# 		available = {
+# 			always = no
+# 		}
+# 		cancel_trigger = {
+# 			or = {
+# 				not = { has_country_flag = sinodc_fla_build_energy_infrastructure_start }
+# 				not = {
+# 					any_owned_state = {
+# 						sinodc_state_grid_free = yes
+# 					}
+# 				}
+# 			}
+# 		}
+# 		timeout_effect = {
+# 			random_state = {
+# 				limit = {
+# 					sinodc_state_grid_free = yes
+# 				}
+# 				add_building_construction = {
+# 					type = energy_infrastructure
+# 					level = 1
+# 					instant_build = yes
+# 				}
+# 			}
+# 			activate_mission = sinodc_dec_build_energy_infrastructure
+# 		}
+# 		cancel_effect = {
+# 			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+# 			remove_dynamic_modifier = { modifier = sinodc_dym_build_energy_infrastructure }
+# 			clr_country_flag = sinodc_fla_build_energy_infrastructure_start
+# 		}
+# 	}
+# 	sinodc_dec_build_industrial_infrastructure = { #建设大容量电网
+# 		icon = generic_factory
+# 		fire_only_once = no
+# 		is_good = yes
+# 		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+# 		priority = 5
+# 		activation = {
+# 			has_country_flag = sinodc_fla_build_industrial_infrastructure_start
+# 		}
+# 		available = {
+# 			always = no
+# 		}
+# 		cancel_trigger = {
+# 			or = {
+# 				not = { has_country_flag = sinodc_fla_build_industrial_infrastructure_start }
+# 				not = {
+# 					any_owned_state = {
+# 						sinodc_state_grid_free = yes
+# 					}
+# 				}
+# 			}
+# 		}
+# 		timeout_effect = {
+# 			random_state = {
+# 				limit = {
+# 					sinodc_state_grid_free = yes
+# 				}
+# 				add_building_construction = {
+# 					type = industrial_infrastructure
+# 					level = 1
+# 					instant_build = yes
+# 				}
+# 			}
+# 			activate_mission = sinodc_dec_build_industrial_infrastructure
+# 		}
+# 		cancel_effect = {
+# 			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+# 			remove_dynamic_modifier = { modifier = sinodc_dym_build_industrial_infrastructure }
+# 			clr_country_flag = sinodc_fla_build_industrial_infrastructure_start
+# 		}
+# 	}
+	sinodc_dec_develop_steel = { #发展铁矿资源
+		icon = GFX_decision_steel
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_steel_start #开始发展铁矿资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_steel_start } #开始发展铁矿资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = steel amount > 20 }
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_steel
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = steel amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_steel_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = steel amount = 2 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = steel amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_steel_normal #提示行：正常档
+					add_resource = { type = steel amount = 4 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_steel_easy #提示行：简单档
+					add_resource = { type = steel amount = 6 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_steel_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = steel amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = steel amount < 20 } }
+						add_resource = { type = steel amount = 2 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = steel amount < 80 } }
+						add_resource = { type = steel amount = 4 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = steel amount = 6 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_steel = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_steel > 11 }
+					not = { has_country_flag = sinodc_fla_res_steel_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_steel_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.3 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_steel
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_steel
+				}
+				clr_state_flag = sinodc_sfla_develop_steel
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_steel }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_steel_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_steel_start #开始发展铁矿资源
+		}
+	}
+	sinodc_dec_develop_tungsten = { #发展钨矿资源
+		icon = GFX_decision_tungsten
+		fire_only_once = no
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_tungsten_start #开始发展钨矿资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_tungsten_start } #开始发展钨矿资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = tungsten amount > 20 }
+				}
+			}
+		}
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_tungsten
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = tungsten amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_tungsten_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = tungsten amount = 1 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = tungsten amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_tungsten_normal #提示行：正常档
+					add_resource = { type = tungsten amount = 2 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_tungsten_easy #提示行：简单档
+					add_resource = { type = tungsten amount = 4 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_tungsten_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = tungsten amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = tungsten amount < 20 } }
+						add_resource = { type = tungsten amount = 1 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = tungsten amount < 80 } }
+						add_resource = { type = tungsten amount = 2 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = tungsten amount = 4 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_tungsten = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_tungsten > 11 }
+					not = { has_country_flag = sinodc_fla_res_tungsten_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_tungsten_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.4 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_tungsten
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_tungsten
+				}
+				clr_state_flag = sinodc_sfla_develop_tungsten
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_tungsten }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_tungsten_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_tungsten_start #开始发展钨矿资源
+		}
+	}
+	sinodc_dec_develop_chromium = { #发展铬矿资源
+		icon = GFX_decision_chromium
+		fire_only_once = no
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_chromium_start #开始发展铬矿资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_chromium_start } #开始发展铬矿资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = chromium amount > 20 }
+				}
+			}
+		}
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_chromium
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = chromium amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_chromium_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = chromium amount = 1 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = chromium amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_chromium_normal #提示行：正常档
+					add_resource = { type = chromium amount = 2 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_chromium_easy #提示行：简单档
+					add_resource = { type = chromium amount = 4 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_chromium_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = chromium amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = chromium amount < 20 } }
+						add_resource = { type = chromium amount = 1 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = chromium amount < 80 } }
+						add_resource = { type = chromium amount = 2 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = chromium amount = 4 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_chromium = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_chromium > 11 }
+					not = { has_country_flag = sinodc_fla_res_chromium_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_chromium_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.5 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_chromium
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_chromium
+				}
+				clr_state_flag = sinodc_sfla_develop_chromium
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_chromium }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_chromium_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_chromium_start #开始发展铬矿资源
+		}
+	}
+	sinodc_dec_develop_aluminium = { #发展铝矿资源
+		icon = GFX_decision_aluminium
+		fire_only_once = no
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_aluminium_start #开始发展铝矿资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_aluminium_start } #开始发展铝矿资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = aluminium amount > 20 }
+				}
+			}
+		}
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_aluminium
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = aluminium amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_aluminium_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = aluminium amount = 1 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = aluminium amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_aluminium_normal #提示行：正常档
+					add_resource = { type = aluminium amount = 2 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_aluminium_easy #提示行：简单档
+					add_resource = { type = aluminium amount = 4 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_aluminium_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = aluminium amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = aluminium amount < 20 } }
+						add_resource = { type = aluminium amount = 1 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = aluminium amount < 80 } }
+						add_resource = { type = aluminium amount = 2 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = aluminium amount = 4 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_aluminium = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_aluminium > 11 }
+					not = { has_country_flag = sinodc_fla_res_aluminium_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_aluminium_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.6 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_aluminium
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_aluminium
+				}
+				clr_state_flag = sinodc_sfla_develop_aluminium
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_aluminium }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_aluminium_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_aluminium_start #开始发展铝矿资源
+		}
+	}
+	sinodc_dec_develop_rubber = { #发展橡胶资源
+		icon = GFX_decision_rubber
+		fire_only_once = no
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_rubber_start #开始发展橡胶资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_rubber_start } #开始发展橡胶资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = rubber amount > 20 }
+				}
+			}
+		}
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_rubber
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = rubber amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_rubber_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = rubber amount = 1 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = rubber amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_rubber_normal #提示行：正常档
+					add_resource = { type = rubber amount = 2 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_rubber_easy #提示行：简单档
+					add_resource = { type = rubber amount = 3 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_rubber_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = rubber amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = rubber amount < 20 } }
+						add_resource = { type = rubber amount = 1 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = rubber amount < 80 } }
+						add_resource = { type = rubber amount = 2 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = rubber amount = 3 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_rubber = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_rubber > 11 }
+					not = { has_country_flag = sinodc_fla_res_rubber_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_rubber_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.7 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_rubber
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_rubber
+				}
+				clr_state_flag = sinodc_sfla_develop_rubber
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_rubber }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_rubber_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_rubber_start #开始发展橡胶资源
+		}
+	}
+	sinodc_dec_develop_oil = { #发展石油资源
+		icon = GFX_decision_oil
+		fire_only_once = no
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_oil_start #开始发展石油资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_oil_start } #开始发展石油资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = oil amount > 20 }
+				}
+			}
+		}
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_oil
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = oil amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_oil_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = oil amount = 1 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = oil amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_oil_normal #提示行：正常档
+					add_resource = { type = oil amount = 2 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_oil_easy #提示行：简单档
+					add_resource = { type = oil amount = 3 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_oil_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = oil amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = oil amount < 20 } }
+						add_resource = { type = oil amount = 1 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = oil amount < 80 } }
+						add_resource = { type = oil amount = 2 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = oil amount = 3 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_oil = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_oil > 11 }
+					not = { has_country_flag = sinodc_fla_res_oil_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_oil_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.8 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_oil
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_oil
+				}
+				clr_state_flag = sinodc_sfla_develop_oil
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_oil }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_oil_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_oil_start #开始发展石油资源
+		}
+	}
+	sinodc_dec_develop_coal = { #发展煤炭资源
+		icon = GFX_decision_coal
+		fire_only_once = no
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_develop_coal_start #开始发展煤炭资源
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_develop_coal_start } #开始发展煤炭资源
+				and = {
+					is_ai = yes
+					has_resources_in_country = { resource = coal amount > 20 }
+				}
+			}
+		}
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_coal
+				}
+				if = { #档位一：州存量 < 20
+					limit = { has_resources_amount = { resource = coal amount < 20 } }
+					custom_effect_tooltip = sinodc_tip_res_info_coal_hard #提示行：困难档（写在本档产出之前）
+					add_resource = { type = coal amount = 1 }
+				}
+				else_if = { #档位二：州存量 20–79
+					limit = { has_resources_amount = { resource = coal amount < 80 } }
+					custom_effect_tooltip = sinodc_tip_res_info_coal_normal #提示行：正常档
+					add_resource = { type = coal amount = 2 }
+				}
+				else = { #档位三：州存量 ≥ 80
+					custom_effect_tooltip = sinodc_tip_res_info_coal_easy #提示行：简单档
+					add_resource = { type = coal amount = 3 }
+				}
+				if = { #开发能力升级
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_coal_lv2 } }
+					custom_effect_tooltip = sinodc_tip_res_tech_up #提示行：开发技术升级（写在它自己的修正之前）
+					add_resource = { type = coal amount = 1 }
+				}
+				if = { #Boost模式
+					limit = { ROOT = { has_country_flag = sinodc_fla_res_boost } }
+					custom_effect_tooltip = sinodc_tip_res_boost #提示行：狂暴模式（写在它自己的修正之前）
+					if = { #档位一：州存量 < 20
+						limit = { has_resources_amount = { resource = coal amount < 20 } }
+						add_resource = { type = coal amount = 1 }
+					}
+					else_if = { #档位二：州存量 20–79
+						limit = { has_resources_amount = { resource = coal amount < 80 } }
+						add_resource = { type = coal amount = 2 }
+					}
+					else = { #档位三：州存量 ≥ 80
+						add_resource = { type = coal amount = 3 }
+					}
+				}
+			}
+			add_to_variable = { sinodc_var_res_round_coal = 1 } #开发轮数 +1（放在产出之后：升满的那一轮仍按旧档结算）
+			if = { #满 12 轮自动升级（只升一次；本轮产出已在上面结算完）
+				limit = {
+					check_variable = { sinodc_var_res_round_coal > 11 }
+					not = { has_country_flag = sinodc_fla_res_coal_lv2 }
+				}
+				set_country_flag = sinodc_fla_res_coal_lv2 #开发技术升级（各档 +1，下一轮起生效）
+				if = { #只给玩家弹（AI 静默升级）
+					limit = { is_ai = no }
+					country_event = { id = sinodc_event.9 }
+				}
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_develop_coal
+		}
+		cancel_effect = { #取消时的效果
+			every_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					has_state_flag = sinodc_sfla_develop_coal
+				}
+				clr_state_flag = sinodc_sfla_develop_coal
+			}
+			add_to_variable = { sinodc_var_dcp = 1 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_coal }
+			remove_dynamic_modifier = { modifier = sinodc_dym_develop_coal_boost } #狂暴形态修正（与上一条互斥，两条都卸兜底）
+			clr_country_flag = sinodc_fla_develop_coal_start #开始发展煤炭资源
+		}
+	}
+	sinodc_dec_state_category_upgrade_0 = { #地区改造_低效模式
+		icon = generic_electricity
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?45
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start_0 #开始地区改造
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start_0 } #开始地区改造
+				sinodc_state_category_cannot_up = yes #不能使用地区改造
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			sinodc_state_category_up_0 = yes #地区改造
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_state_category_upgrade_0
+			if = {
+				limit = {
+					num_of_civilian_factories_available_for_projects > 9
+				}
+				set_country_flag = sinodc_fla_state_category_upgrade_start_0_ban #禁止低效
+				clr_country_flag = sinodc_fla_state_category_upgrade_start_0 #开始地区改造
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_state_category_upgrade }
+				set_country_flag = sinodc_fla_state_category_upgrade_start #开始地区改造
+				activate_mission = sinodc_dec_state_category_upgrade
+			}
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 4 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_state_category_upgrade_0 }
+			clr_country_flag = sinodc_fla_state_category_upgrade_start_0 #开始地区改造
+		}
+	}
+	sinodc_dec_state_category_upgrade = { #地区改造I
+		icon = generic_electricity
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start #开始地区改造
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start } #开始地区改造
+				sinodc_state_category_cannot_up = yes #不能使用地区改造
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			sinodc_state_category_up_0 = yes #地区改造
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_state_category_upgrade
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_state_category_upgrade }
+			clr_country_flag = sinodc_fla_state_category_upgrade_start #开始地区改造
+		}
+	}
+	sinodc_dec_state_category_upgrade_2 = { #地区改造II
+		icon = generic_electricity
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start_2 #开始地区改造
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start_2 } #开始地区改造
+				sinodc_state_category_cannot_up = yes #不能使用地区改造
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			sinodc_state_category_up_0 = yes #地区改造
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_state_category_upgrade_2
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_state_category_upgrade_2 }
+			clr_country_flag = sinodc_fla_state_category_upgrade_start_2 #开始地区改造
+		}
+	}
+	sinodc_dec_state_category_upgrade_3 = { #地区改造III
+		icon = generic_electricity
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_state_category_upgrade_start_3 #开始地区改造
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start_3 } #开始地区改造
+				sinodc_state_category_cannot_up = yes #不能使用地区改造
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			sinodc_state_category_up_0 = yes #地区改造
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_state_category_upgrade_3
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_state_category_upgrade_3 }
+			clr_country_flag = sinodc_fla_state_category_upgrade_start_3 #开始地区改造
+		}
+	}
+	sinodc_dec_merging_industrial_complex = { #合并工厂_民用工厂
+		icon = generic_merge_plant_materiel
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_merging_industrial_complex_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_merging_industrial_complex_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						industrial_complex < 2
+						has_state_flag = sinodc_sfla_ideal_city_site
+						has_dynamic_modifier = { modifier = sinodc_dym_ideal_city }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					industrial_complex > 1
+					not = { has_state_flag = sinodc_sfla_ideal_city_site } #不拆候选州（T070）
+					not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } } #不拆已成理想城（T070-B：修正即成城）
+				}
+				remove_building = { type = industrial_complex level = 2 }
+				ROOT = { add_offsite_building = { type = industrial_complex level = 1 } }
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_merging_industrial_complex
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_merging_industrial_complex }
+			clr_country_flag = sinodc_fla_merging_industrial_complex_start
+		}
+	}
+	sinodc_dec_merging_arms_factory = { #合并工厂_军用工厂
+		icon = generic_merge_plant_tank #军工厂合并
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_merging_arms_factory_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_merging_arms_factory_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						arms_factory < 2
+						has_state_flag = sinodc_sfla_ideal_city_site
+						has_dynamic_modifier = { modifier = sinodc_dym_ideal_city }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					arms_factory > 1
+					not = { has_state_flag = sinodc_sfla_ideal_city_site } #不拆候选州（T070）
+					not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } } #不拆已成理想城（T070-B：修正即成城）
+				}
+				remove_building = { type = arms_factory level = 2 }
+				ROOT = { add_offsite_building = { type = arms_factory level = 1 } }
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_merging_arms_factory
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_merging_arms_factory }
+			clr_country_flag = sinodc_fla_merging_arms_factory_start
+		}
+	}
+	sinodc_dec_merging_dockyard = { #合并工厂_海军船坞
+		icon = generic_merge_plant_ship #船坞合并
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_merging_dockyard_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = { #取消任务的条件
+			or = {
+				not = { has_country_flag = sinodc_fla_merging_dockyard_start }
+				all_controlled_state = {
+					or = {
+						not = { is_core_of = root }
+						not = { is_owned_by = root }
+						dockyard < 2
+						has_state_flag = sinodc_sfla_ideal_city_site
+						has_dynamic_modifier = { modifier = sinodc_dym_ideal_city }
+					}
+				}
+			}
+		}
+		timeout_effect = { #过期时触发的效果
+			random_state = {
+				limit = {
+					is_core_of = ROOT
+					is_owned_and_controlled_by = ROOT
+					dockyard > 1
+					not = { has_state_flag = sinodc_sfla_ideal_city_site } #不拆候选州（T070）
+					not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } } #不拆已成理想城（T070-B：修正即成城）
+				}
+				remove_building = { type = dockyard level = 2 }
+				ROOT = { add_offsite_building = { type = dockyard level = 1 } }
+			}
+			sinodc_ideal_city_check = yes #每次任务完成都查一遍候选州是否达标（T069）
+			activate_mission = sinodc_dec_merging_dockyard
+		}
+		cancel_effect = { #取消时的效果
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_merging_dockyard }
+			clr_country_flag = sinodc_fla_merging_dockyard_start
+		}
+	}
+	sinodc_dec_build_steel_refinery = { #建设钢铁厂
+		icon = GFX_decision_steel
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_steel_refinery_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_steel_refinery_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = steel_refinery size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = steel_refinery size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = steel_refinery size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = steel_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = steel_refinery size > 0 }
+					}
+					add_building_construction = {
+						type = steel_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_steel_refinery
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 3 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_steel_refinery }
+			clr_country_flag = sinodc_fla_build_steel_refinery_start
+		}
+	}
+	sinodc_dec_build_aluminium_refinery = { #建设铝厂
+		icon = GFX_decision_aluminium
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_aluminium_refinery_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_aluminium_refinery_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = aluminium_refinery size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = aluminium_refinery size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = aluminium_refinery size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = aluminium_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = aluminium_refinery size > 0 }
+					}
+					add_building_construction = {
+						type = aluminium_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_aluminium_refinery
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 3 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_aluminium_refinery }
+			clr_country_flag = sinodc_fla_build_aluminium_refinery_start
+		}
+	}
+	sinodc_dec_build_synthetic_rubber_refinery = { #建设合成橡胶厂
+		icon = GFX_decision_rubber
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = synthetic_rubber_refinery size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = synthetic_rubber_refinery size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = synthetic_rubber_refinery size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = synthetic_rubber_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = synthetic_rubber_refinery size > 0 }
+					}
+					add_building_construction = {
+						type = synthetic_rubber_refinery
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_synthetic_rubber_refinery
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 4 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_synthetic_rubber_refinery }
+			clr_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+		}
+	}
+	sinodc_dec_build_artillery_assembly = { #建设火炮铸造厂
+		icon = generic_tank
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_artillery_assembly_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_artillery_assembly_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = artillery_assembly size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = artillery_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = artillery_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = artillery_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = artillery_assembly size > 0 }
+					}
+					add_building_construction = {
+						type = artillery_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_artillery_assembly
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_artillery_assembly }
+			clr_country_flag = sinodc_fla_build_artillery_assembly_start
+		}
+	}
+	sinodc_dec_build_engine_assembly = { #建设发动机工厂
+		icon = generic_tank
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_engine_assembly_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_engine_assembly_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = engine_assembly size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = engine_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = engine_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = engine_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = engine_assembly size > 0 }
+					}
+					add_building_construction = {
+						type = engine_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_engine_assembly
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_engine_assembly }
+			clr_country_flag = sinodc_fla_build_engine_assembly_start
+		}
+	}
+	sinodc_dec_build_tank_assembly = { #建设坦克组装厂
+		icon = generic_tank
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_tank_assembly_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_tank_assembly_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = tank_assembly size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = tank_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = tank_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = tank_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = tank_assembly size > 0 }
+					}
+					add_building_construction = {
+						type = tank_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_tank_assembly
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 3 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_tank_assembly }
+			clr_country_flag = sinodc_fla_build_tank_assembly_start
+		}
+	}
+	sinodc_dec_build_air_assembly = { #建设飞机组装厂
+		icon = generic_air
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_air_assembly_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_air_assembly_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_assembly size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_assembly size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = air_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_assembly size > 0 }
+					}
+					add_building_construction = {
+						type = air_assembly
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_air_assembly
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 3 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_air_assembly }
+			clr_country_flag = sinodc_fla_build_air_assembly_start
+		}
+	}
+	sinodc_dec_build_power_plant = { #建设发电厂
+		icon = generic_electricity
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_power_plant_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_power_plant_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = power_plant size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = power_plant size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = power_plant size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = power_plant
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = power_plant size > 0 }
+					}
+					add_building_construction = {
+						type = power_plant
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_power_plant
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_power_plant }
+			clr_country_flag = sinodc_fla_build_power_plant_start
+		}
+	}
+	sinodc_dec_build_hydro_power = { #建设水力发电厂
+		icon = generic_electricity
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_hydro_power_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_hydro_power_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = hydro_power size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = hydro_power size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = hydro_power size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = hydro_power
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = hydro_power size > 0 }
+					}
+					add_building_construction = {
+						type = hydro_power
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_hydro_power
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_hydro_power }
+			clr_country_flag = sinodc_fla_build_hydro_power_start
+		}
+	}
+	sinodc_dec_build_storage = { #建设资源仓库
+		icon = generic_construction
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_storage_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_storage_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = storage size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = storage size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = storage size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = storage
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = storage size > 0 }
+					}
+					add_building_construction = {
+						type = storage
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_storage
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_storage }
+			clr_country_flag = sinodc_fla_build_storage_start
+		}
+	}
+	sinodc_dec_build_shipyard = { #建设造船厂
+		icon = generic_naval
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_shipyard_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_shipyard_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = shipyard size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+							is_coastal = yes
+						free_building_slots = { building = shipyard size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = shipyard size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = shipyard
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = shipyard size > 0 }
+					}
+					add_building_construction = {
+						type = shipyard
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_shipyard
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 3 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_shipyard }
+			clr_country_flag = sinodc_fla_build_shipyard_start
+		}
+	}
+	sinodc_dec_build_subyard = { #建设潜艇船坞
+		icon = generic_naval
+		fire_only_once = no
+		is_good = yes
+		days_mission_timeout = sinodc_var_days_test?sinodc_var_days_mission?30
+		priority = 5
+		activation = {
+			has_country_flag = sinodc_fla_build_subyard_start
+		}
+		available = {
+			always = no
+		}
+		cancel_trigger = {
+			or = {
+				not = { has_country_flag = sinodc_fla_build_subyard_start }
+				not = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = subyard size > 0 }
+					}
+				}
+			}
+		}
+		timeout_effect = {
+			if = {
+				limit = {
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+							is_coastal = yes
+						free_building_slots = { building = subyard size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+				}
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = subyard size > 0 }
+						has_state_flag = sinodc_sfla_ideal_city_site
+					}
+					add_building_construction = {
+						type = subyard
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = subyard size > 0 }
+					}
+					add_building_construction = {
+						type = subyard
+						level = 1
+						instant_build = yes
+					}
+				}
+			}
+			sinodc_ideal_city_check = yes
+			activate_mission = sinodc_dec_build_subyard
+		}
+		cancel_effect = {
+			add_to_variable = { sinodc_var_dcp = 2 tooltip = sinodc_tip_variable_dcp_release }
+			remove_dynamic_modifier = { modifier = sinodc_dym_build_subyard }
+			clr_country_flag = sinodc_fla_build_subyard_start
+		}
+	}
+}

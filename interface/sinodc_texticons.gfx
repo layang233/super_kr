@@ -1,0 +1,40 @@
+	spriteTypes = {
+		#本 mod 自带的行内文字图标（GFX_sinodc_icon_*）。
+		#为什么自带：本体没有政治点数 / 科研 / 空军基地的 texticon；本体的
+		#GFX_manpower_texticon 又会被第三方图标 mod 重声明到一个不存在的 dds
+		#（挂着它 £manpower_texticon 就缺图），所以这些图拷进真源、用自有
+		#sprite 名，不硬依赖任何第三方 mod。
+		#尺寸全部对齐本体 texticon 档（16~27px 行内小图），不做方图。
+		spriteType = {
+			name = "GFX_sinodc_icon_political_power"
+			legacy_lazy_load = no
+			texturefile = "gfx/texticons/sinodc_icon_political_power.dds"
+		}
+		spriteType = {
+			name = "GFX_sinodc_icon_manpower"
+			legacy_lazy_load = no
+			texturefile = "gfx/texticons/sinodc_icon_manpower.dds"
+		}
+		spriteType = {
+			name = "GFX_sinodc_icon_research"
+			legacy_lazy_load = no
+			texturefile = "gfx/texticons/sinodc_icon_research.dds"
+		}
+		spriteType = {
+			name = "GFX_sinodc_icon_air_base"
+			legacy_lazy_load = no
+			texturefile = "gfx/texticons/sinodc_icon_air_base.dds"
+		}
+		spriteType = {
+			name = "GFX_sinodc_icon_anti_air_building"
+			legacy_lazy_load = no
+			texturefile = "gfx/texticons/sinodc_icon_anti_air_building.dds"
+		}
+		spriteType = {
+			#煤：PB 条带第 8 帧抠图（2026-11-17）。哈布斯堡的黄昏自带 7 帧原版克隆
+			#resources_strip.dds，会把 £resources_strip|8 整个打空——改用自有贴图不赌帧数。
+			name = "GFX_sinodc_icon_coal"
+			legacy_lazy_load = no
+			texturefile = "gfx/texticons/sinodc_icon_coal.png"
+		}
+	}

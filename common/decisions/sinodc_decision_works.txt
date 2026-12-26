@@ -1,0 +1,2499 @@
+sinodc_dec_works = { #工业化改造_改造（T113：建设 / 资源 / 地区 三页合并，按类型成组）
+####################################################################################################
+####################################################################################################
+##工厂 build factory
+####################################################################################################
+####################################################################################################
+	sinodc_dec_add_pp_start = { #增加政治点：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_political_address #政治点演讲台
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 50）
+				not = { has_country_flag = sinodc_fla_add_pp_start } #未开
+				sinodc_ai_pp_allow = yes #AI许可_政治点
+				add = 50
+			}
+			modifier = { #原开始决议：人力不足时更想开（沿用 factor = 2）
+				has_manpower < 500000
+				factor = 2
+			}
+			modifier = { #原开始决议：人力极缺时再翻一倍
+				has_manpower < 100000
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_add_pp_start #已开
+				not = { sinodc_ai_pp_allow = yes } #AI 未许可
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_add_pp_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1 #检查可用工厂数量
+					sinodc_dcp_pay_2 = yes #改造点≥2
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_add_pp_start } #已开
+				clr_country_flag = sinodc_fla_add_pp_start #增加政治点
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = {
+					sinodc_var_dcp = -2
+					tooltip = sinodc_tip_variable_dcp_occupy #减少改造点
+				}
+				add_dynamic_modifier = { modifier = sinodc_dym_add_pp }
+				set_country_flag = sinodc_fla_add_pp_start #开始增加pp
+				activate_mission = sinodc_dec_add_pp #激活增加pp的任务
+			}
+		}
+	}
+	sinodc_dec_add_mp_start = { #促进人口发展：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_welfare #人口民生
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 30）
+				not = { has_country_flag = sinodc_fla_add_mp_start } #未开
+				sinodc_ai_mp_allow = yes #AI许可_人口
+				add = 30
+			}
+			modifier = { #原开始决议：人力不足时更想开（沿用 factor = 2）
+				has_manpower < 500000
+				factor = 2
+			}
+			modifier = { #原开始决议：人力极缺时再翻一倍
+				has_manpower < 100000
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_add_mp_start #已开
+				not = { sinodc_ai_mp_allow = yes } #AI 未许可
+				add = 100
+			}
+			modifier = { #原停止决议：AI 已许可 + 人力够用 → 更想停（沿用 add = 30）
+				has_country_flag = sinodc_fla_add_mp_start
+				or = {
+					has_global_flag = sinodc_fla_mp_ai_all #允许所有ai
+					has_global_flag = sinodc_fla_mp_ai_only_subject #允许玩家附属国
+				}
+				has_manpower > 100000
+				add = 30
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_add_mp_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_2 = yes #改造点≥2
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_add_mp_start } #已开
+				clr_country_flag = sinodc_fla_add_mp_start #促进人口发展
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_add_mp }
+				set_country_flag = sinodc_fla_add_mp_start
+				activate_mission = sinodc_dec_add_mp
+			}
+		}
+	}
+	sinodc_dec_build_infrastructure_start = { #建设基础设施：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_construction #基建吊机
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 80）
+				not = { has_country_flag = sinodc_fla_build_infrastructure_start } #未开
+				sinodc_ai_factory_allow = yes #AI许可_建造
+				add = 80
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_build_infrastructure_start #已开
+				not = { sinodc_ai_factory_allow = yes } #AI 未许可
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_infrastructure_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 5
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = infrastructure size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_infrastructure_start } #已开
+				clr_country_flag = sinodc_fla_build_infrastructure_start #建设基础设施
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_infrastructure }
+				set_country_flag = sinodc_fla_build_infrastructure_start
+				activate_mission = sinodc_dec_build_infrastructure
+			}
+		}
+	}
+	sinodc_dec_build_industrial_complex_start_0 = { #建设民用工厂_低效模式：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_factory
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 100）
+				not = { has_country_flag = sinodc_fla_build_industrial_complex_start_0 } #未开
+				sinodc_ai_factory_allow = yes #AI许可_建造
+				add = 100
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_build_industrial_complex_start_0 #已开
+				not = { sinodc_ai_factory_allow = yes } #AI 未许可
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_industrial_complex_start_0 #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_4 = yes #改造点≥4
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_build_industrial_complex_start_0 #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_build_industrial_complex_start_0 } #未开
+					num_of_civilian_factories_available_for_projects < 10
+					not = { has_country_flag = sinodc_fla_build_industrial_complex_0_ban } #禁止低效
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_industrial_complex_start_0 } #已开
+				clr_country_flag = sinodc_fla_build_industrial_complex_start_0 #建设民用工厂_低效模式
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -4 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_industrial_complex_0 }
+				set_country_flag = sinodc_fla_build_industrial_complex_start_0
+				activate_mission = sinodc_dec_build_industrial_complex_0
+			}
+		}
+	}
+	sinodc_dec_build_industrial_complex_start = { #建设民用工厂：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_factory
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 100）
+				not = { has_country_flag = sinodc_fla_build_industrial_complex_start } #未开
+				sinodc_ai_factory_allow = yes #AI许可_建造
+				add = 100
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_build_industrial_complex_start #已开
+				not = { sinodc_ai_factory_allow = yes } #AI 未许可
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_industrial_complex_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 9
+					sinodc_dcp_pay_3 = yes #改造点≥3
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = industrial_complex size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_build_industrial_complex_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_build_industrial_complex_start } #未开
+					or = {
+						num_of_civilian_factories_available_for_projects > 9
+						has_country_flag = sinodc_fla_build_industrial_complex_0_ban #禁止低效
+					}
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_industrial_complex_start } #已开
+				clr_country_flag = sinodc_fla_build_industrial_complex_start #建设民用工厂
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_build_industrial_complex }
+				set_country_flag = sinodc_fla_build_industrial_complex_0_ban #禁止低效
+				set_country_flag = sinodc_fla_build_industrial_complex_start
+				activate_mission = sinodc_dec_build_industrial_complex
+			}
+		}
+	}
+	sinodc_dec_build_arms_factory_start = { #建设军用工厂：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_tank #军工厂坦克线
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 80）
+				not = { has_country_flag = sinodc_fla_build_arms_factory_start } #未开
+				sinodc_ai_factory_allow = yes #AI许可_建造
+				add = 80
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_build_arms_factory_start #已开
+				not = { sinodc_ai_factory_allow = yes } #AI 未许可
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_arms_factory_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 6
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = arms_factory size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_arms_factory_start } #已开
+				clr_country_flag = sinodc_fla_build_arms_factory_start #建设军用工厂
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_build_arms_factory }
+				set_country_flag = sinodc_fla_build_arms_factory_start
+				activate_mission = sinodc_dec_build_arms_factory
+			}
+		}
+	}
+	sinodc_dec_build_dockyard_start = { #建设海军船坞：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_naval #船坞战列舰
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0 #T049 裁决：AI 不自动点这条（原 _start / _stop 两侧都是 factor 0，照旧不接）
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_dockyard_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 5
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = dockyard size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_dockyard_start } #已开
+				clr_country_flag = sinodc_fla_build_dockyard_start #建设海军船坞
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_build_dockyard }
+				set_country_flag = sinodc_fla_build_dockyard_start
+				activate_mission = sinodc_dec_build_dockyard
+			}
+		}
+	}
+	sinodc_dec_build_air_start = { #建设空军基地：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_air #空军基地战斗机
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0 #T049 裁决：AI 不自动点这条（原 _start / _stop 两侧都是 factor 0，照旧不接）
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_air_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 3
+					sinodc_dcp_pay_1 = yes #改造点≥1
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_base size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_air_start } #已开
+				clr_country_flag = sinodc_fla_build_air_start #建设空军基地
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_build_air }
+				set_country_flag = sinodc_fla_build_air_start
+				activate_mission = sinodc_dec_build_air
+			}
+		}
+	}
+	sinodc_dec_build_antiair_start = { #建设防空火炮：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_fortification #防空碉堡
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_build_antiair_start } #未开
+				sinodc_ai_factory_allow = yes #AI许可_建造
+				add = 20
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 100）
+				has_country_flag = sinodc_fla_build_antiair_start #已开
+				not = { sinodc_ai_factory_allow = yes } #AI 未许可
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_antiair_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 3 #T049：与空军基地同档（原 > 5）
+					sinodc_dcp_pay_1 = yes #改造点≥1（T049：与空军基地同档）
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = anti_air_building size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_build_antiair_start } #已开
+				clr_country_flag = sinodc_fla_build_antiair_start #建设防空火炮
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_build_antiair }
+				set_country_flag = sinodc_fla_build_antiair_start
+				activate_mission = sinodc_dec_build_antiair
+			}
+		}
+	}
+# T030：电网自动化已下架（两座电网每州二选一互斥，玩家手动建即可）；以下整段注释保留，恢复时取消注释即可
+# 	sinodc_dec_build_energy_infrastructure_start = { #开始建设强化电网
+# 		icon = generic_factory
+# 		cost = 10
+# 		fire_only_once = no
+# 		priority = 6
+# 		ai_will_do = {
+#             factor = 0
+# 			modifier = {
+# 				sinodc_ai_factory_allow = yes #AI许可_10
+# 				add = 10
+# 			}
+#         }
+# 		available = {
+# 			num_of_civilian_factories_available_for_projects > 8
+#			sinodc_dcp_pay_2 = yes #改造点≥2
+# 			any_owned_state = {
+# 				sinodc_state_grid_free = yes
+# 			}
+# 		}
+# 		visible = {
+# 			has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+# 			has_country_flag = sinodc_fla_decisions_show #决议显示
+# 			not = { has_country_flag = sinodc_fla_build_energy_infrastructure_start }
+# 		}
+# 		complete_effect = {
+# 			add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+# 			add_dynamic_modifier = { modifier = sinodc_dym_build_energy_infrastructure }
+# 			set_country_flag = sinodc_fla_build_energy_infrastructure_start
+# 			activate_mission = sinodc_dec_build_energy_infrastructure
+# 		}
+# 	}
+# 	sinodc_dec_build_industrial_infrastructure_start = { #开始建设大容量电网
+# 		icon = generic_factory
+# 		cost = 10
+# 		fire_only_once = no
+# 		priority = 6
+# 		ai_will_do = {
+#             factor = 0
+# 			modifier = {
+# 				sinodc_ai_factory_allow = yes #AI许可_10
+# 				add = 10
+# 			}
+#         }
+# 		available = {
+# 			num_of_civilian_factories_available_for_projects > 8
+#			sinodc_dcp_pay_2 = yes #改造点≥2
+# 			any_owned_state = {
+# 				sinodc_state_grid_free = yes
+# 			}
+# 		}
+# 		visible = {
+# 			has_country_flag = sinodc_fla_develop_construction_start #开启决议的flag
+# 			has_country_flag = sinodc_fla_decisions_show #决议显示
+# 			not = { has_country_flag = sinodc_fla_build_industrial_infrastructure_start }
+# 		}
+# 		complete_effect = {
+# 			add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+# 			add_dynamic_modifier = { modifier = sinodc_dym_build_industrial_infrastructure }
+# 			set_country_flag = sinodc_fla_build_industrial_infrastructure_start
+# 			activate_mission = sinodc_dec_build_industrial_infrastructure
+# 		}
+# 	}
+####################################################################################################
+##资源 resource
+####################################################################################################
+	sinodc_dec_res_boost = { #资源狂暴_开/关（T111：原 _on / _off 合一）
+		icon = generic_decision
+		fire_only_once = no
+		priority = 6
+		ai_will_do = {
+			factor = 0
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_country_flag = sinodc_fla_res_boost #资源狂暴（已开则本次＝关闭）
+				}
+				clr_country_flag = sinodc_fla_res_boost #资源狂暴
+			}
+			else = {
+				set_country_flag = sinodc_fla_res_boost #资源狂暴
+			}
+			# 开与关都要停掉全部资源发展线（与原 _on / _off 一致），故清旗块合并成一份
+			clr_country_flag = sinodc_fla_develop_steel_start #开始发展铁矿资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+			clr_country_flag = sinodc_fla_develop_tungsten_start #开始发展钨矿资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+			clr_country_flag = sinodc_fla_develop_chromium_start #开始发展铬矿资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+			clr_country_flag = sinodc_fla_develop_aluminium_start #开始发展铝矿资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+			clr_country_flag = sinodc_fla_develop_rubber_start #开始发展橡胶资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+			clr_country_flag = sinodc_fla_develop_oil_start #开始发展石油资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+			clr_country_flag = sinodc_fla_develop_coal_start #开始发展煤炭资源（→ cancel_trigger 停线 → cancel_effect 卸 dym 退点）
+		}
+	}
+	sinodc_dec_resources_optional = { #自选资源改造_开/关（T111：原 _not 合一）
+		icon = generic_decision
+		fire_only_once = no
+		days_remove = 1
+		priority = 6 #T117 补：原 8 会把本条排到改造页最顶、脱离资源组（priority 高者在先，核心页实证）
+		ai_will_do = {
+			factor = 0
+		}
+		available = {
+
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+
+		}
+		complete_effect = {
+			if = {
+				limit = {
+					has_country_flag = sinodc_fla_decisions_optional #自选显示（已开则本次＝关闭）
+				}
+				clr_country_flag = sinodc_fla_decisions_optional #自选显示
+			}
+			else = {
+				set_country_flag = sinodc_fla_decisions_optional #自选显示
+			}
+		}
+	}
+####################################################################################################
+####################################################################################################
+##资源 develop resources
+####################################################################################################
+####################################################################################################
+	sinodc_dec_develop_steel_start = { #发展铁矿资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_steel
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_steel_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_steel_start } #未开
+				has_resources_in_country = { resource = steel amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_steel_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_steel_start
+				has_resources_in_country = { resource = steel amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_steel_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_steel_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_steel_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_steel_start } #已开
+				clr_country_flag = sinodc_fla_develop_steel_start #发展铁矿资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_steel_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_steel }
+				}
+				set_country_flag = sinodc_fla_develop_steel_start #开始发展铁矿资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_steel #发展铁矿资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_steel #发展铁矿资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_steel
+			}
+		}
+	}
+	sinodc_dec_develop_steel_start_optional = { #开始发展铁矿资源_自选
+		icon = GFX_decision_steel
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_steel_start } #开始发展铁矿资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_steel_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_steel }
+			}
+			set_country_flag = sinodc_fla_develop_steel_start #开始发展铁矿资源
+			from = { set_state_flag = sinodc_sfla_develop_steel } #发展铁矿资源
+			activate_mission = sinodc_dec_develop_steel
+		}
+	}
+	sinodc_dec_develop_tungsten_start = { #发展钨矿资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_tungsten
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_tungsten_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_tungsten_start } #未开
+				has_resources_in_country = { resource = tungsten amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_tungsten_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_tungsten_start
+				has_resources_in_country = { resource = tungsten amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_tungsten_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_tungsten_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_tungsten_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_tungsten_start } #已开
+				clr_country_flag = sinodc_fla_develop_tungsten_start #发展钨矿资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_tungsten_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_tungsten }
+				}
+				set_country_flag = sinodc_fla_develop_tungsten_start #开始发展钨矿资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_tungsten #发展钨矿资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_tungsten #发展钨矿资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_tungsten
+			}
+		}
+	}
+	sinodc_dec_develop_tungsten_start_optional = { #开始发展钨矿资源_自选
+		icon = GFX_decision_tungsten
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_tungsten_start } #开始发展钨矿资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_tungsten_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_tungsten }
+			}
+			set_country_flag = sinodc_fla_develop_tungsten_start #开始发展钨矿资源
+			from = { set_state_flag = sinodc_sfla_develop_tungsten } #发展钨矿资源
+			activate_mission = sinodc_dec_develop_tungsten
+		}
+	}
+	sinodc_dec_develop_chromium_start = { #发展铬矿资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_chromium
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_chromium_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_chromium_start } #未开
+				has_resources_in_country = { resource = chromium amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_chromium_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_chromium_start
+				has_resources_in_country = { resource = chromium amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_chromium_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_chromium_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_chromium_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_chromium_start } #已开
+				clr_country_flag = sinodc_fla_develop_chromium_start #发展铬矿资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_chromium_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_chromium }
+				}
+				set_country_flag = sinodc_fla_develop_chromium_start #开始发展铬矿资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_chromium #发展铬矿资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_chromium #发展铬矿资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_chromium
+			}
+		}
+	}
+	sinodc_dec_develop_chromium_start_optional = { #开始发展铬矿资源_自选
+		icon = GFX_decision_chromium
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_chromium_start } #开始发展铬矿资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_chromium_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_chromium }
+			}
+			set_country_flag = sinodc_fla_develop_chromium_start #开始发展铬矿资源
+			from = { set_state_flag = sinodc_sfla_develop_chromium } #发展铬矿资源
+			activate_mission = sinodc_dec_develop_chromium
+		}
+	}
+	sinodc_dec_develop_aluminium_start = { #发展铝矿资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_aluminium
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_aluminium_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_aluminium_start } #未开
+				has_resources_in_country = { resource = aluminium amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_aluminium_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_aluminium_start
+				has_resources_in_country = { resource = aluminium amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_aluminium_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_aluminium_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_aluminium_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_aluminium_start } #已开
+				clr_country_flag = sinodc_fla_develop_aluminium_start #发展铝矿资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_aluminium_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_aluminium }
+				}
+				set_country_flag = sinodc_fla_develop_aluminium_start #开始发展铝矿资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_aluminium #发展铝矿资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_aluminium #发展铝矿资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_aluminium
+			}
+		}
+	}
+	sinodc_dec_develop_aluminium_start_optional = { #开始发展铝矿资源_自选
+		icon = GFX_decision_aluminium
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_aluminium_start } #开始发展铝矿资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_aluminium_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_aluminium }
+			}
+			set_country_flag = sinodc_fla_develop_aluminium_start #开始发展铝矿资源
+			from = { set_state_flag = sinodc_sfla_develop_aluminium } #发展铝矿资源
+			activate_mission = sinodc_dec_develop_aluminium
+		}
+	}
+	sinodc_dec_develop_rubber_start = { #发展橡胶资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_rubber
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_rubber_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_rubber_start } #未开
+				has_resources_in_country = { resource = rubber amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_rubber_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_rubber_start
+				has_resources_in_country = { resource = rubber amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_rubber_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_rubber_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_rubber_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_rubber_start } #已开
+				clr_country_flag = sinodc_fla_develop_rubber_start #发展橡胶资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_rubber_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_rubber }
+				}
+				set_country_flag = sinodc_fla_develop_rubber_start #开始发展橡胶资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_rubber #发展橡胶资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_rubber #发展橡胶资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_rubber
+			}
+		}
+	}
+	sinodc_dec_develop_rubber_start_optional = { #开始发展橡胶资源_自选
+		icon = GFX_decision_rubber
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_rubber_start } #开始发展橡胶资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_rubber_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_rubber }
+			}
+			set_country_flag = sinodc_fla_develop_rubber_start #开始发展橡胶资源
+			from = { set_state_flag = sinodc_sfla_develop_rubber } #发展橡胶资源
+			activate_mission = sinodc_dec_develop_rubber
+		}
+	}
+	sinodc_dec_develop_oil_start = { #发展石油资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_oil
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_oil_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_oil_start } #未开
+				has_resources_in_country = { resource = oil amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_oil_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_oil_start
+				has_resources_in_country = { resource = oil amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_oil_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_oil_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_oil_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_oil_start } #已开
+				clr_country_flag = sinodc_fla_develop_oil_start #发展石油资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_oil_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_oil }
+				}
+				set_country_flag = sinodc_fla_develop_oil_start #开始发展石油资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_oil #发展石油资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_oil #发展石油资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_oil
+			}
+		}
+	}
+	sinodc_dec_develop_oil_start_optional = { #开始发展石油资源_自选
+		icon = GFX_decision_oil
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_oil_start } #开始发展石油资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_oil_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_oil }
+			}
+			set_country_flag = sinodc_fla_develop_oil_start #开始发展石油资源
+			from = { set_state_flag = sinodc_sfla_develop_oil } #发展石油资源
+			activate_mission = sinodc_dec_develop_oil
+		}
+	}
+	sinodc_dec_develop_coal_start = { #发展煤炭资源：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = GFX_decision_coal
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 20）
+				not = { has_country_flag = sinodc_fla_develop_coal_start } #未开
+				sinodc_ai_resources_allow = yes #AI许可_资源
+				add = 20
+			}
+			modifier = { #原开始决议：本国没有这种资源时更想开（沿用 factor = 2）
+				not = { has_country_flag = sinodc_fla_develop_coal_start } #未开
+				has_resources_in_country = { resource = coal amount < 1 }
+				factor = 2
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_develop_coal_start #已开
+				not = { sinodc_ai_resources_allow = yes } #AI 未许可
+				add = 50
+			}
+			modifier = { #原停止决议：本国资源已经够多 → 更想停（沿用 add = 100）
+				has_country_flag = sinodc_fla_develop_coal_start
+				has_resources_in_country = { resource = coal amount > 50 }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_develop_coal_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_1 = yes #改造点≥1
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_develop_coal_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_develop_coal_start } #未开
+					not = { has_country_flag = sinodc_fla_decisions_optional } #自选显示
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_develop_coal_start } #已开
+				clr_country_flag = sinodc_fla_develop_coal_start #发展煤炭资源
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+				if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+					limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_coal_boost }
+				}
+				else = { #未开狂暴：原本的修正（民厂 2）
+					add_dynamic_modifier = { modifier = sinodc_dym_develop_coal }
+				}
+				set_country_flag = sinodc_fla_develop_coal_start #开始发展煤炭资源
+				if = { #有理想城候选：优先在候选州里做（T120）
+					limit = {
+						any_owned_state = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+					}
+					random_owned_controlled_state = {
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+							has_state_flag = sinodc_sfla_ideal_city_site #理想城候选（T120）
+						}
+						set_state_flag = sinodc_sfla_develop_coal #发展煤炭资源
+					}
+				}
+				else = {
+					random_state = { #随机一个省份设置标记
+						limit = {
+							is_core_of = ROOT
+							is_owned_and_controlled_by = ROOT
+						}
+						set_state_flag = sinodc_sfla_develop_coal #发展煤炭资源
+					}
+				}
+				activate_mission = sinodc_dec_develop_coal
+			}
+		}
+	}
+	sinodc_dec_develop_coal_start_optional = { #开始发展煤炭资源_自选
+		icon = GFX_decision_coal
+		fire_only_once = no
+		ai_will_do = {
+			factor = 0 #T112：这批决议 AI 一律不点（自选挑州只有玩家会用）
+		}
+		state_target = yes
+		on_map_mode = map_only
+		target_trigger = {
+			FROM = {
+				is_core_of = ROOT
+				is_owned_and_controlled_by = ROOT
+			}
+		}
+		available = {
+			has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+			num_of_civilian_factories_available_for_projects > 1
+			sinodc_dcp_pay_1 = yes #改造点≥1
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			not = { has_country_flag = sinodc_fla_develop_coal_start } #开始发展煤炭资源
+			has_country_flag = sinodc_fla_decisions_optional #自选显示
+		}
+		complete_effect = {
+			add_political_power = -10 #原 cost = 10 改手动扣（T112：cost 全取消）
+			add_to_variable = { sinodc_var_dcp = -1 tooltip = sinodc_tip_variable_dcp_occupy }
+			if = { #已开狂暴：挂翻倍修正（民厂 4，产出翻倍在任务数值里）
+				limit = { has_country_flag = sinodc_fla_res_boost } #资源狂暴
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_coal_boost }
+			}
+			else = { #未开狂暴：原本的修正（民厂 2）
+				add_dynamic_modifier = { modifier = sinodc_dym_develop_coal }
+			}
+			set_country_flag = sinodc_fla_develop_coal_start #开始发展煤炭资源
+			from = { set_state_flag = sinodc_sfla_develop_coal } #发展煤炭资源
+			activate_mission = sinodc_dec_develop_coal
+		}
+	}
+####################################################################################################
+####################################################################################################
+##地区改造 state_category_upgrade
+####################################################################################################
+####################################################################################################
+	sinodc_dec_state_category_upgrade_start_0 = { #地区改造_低效模式：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_electricity
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 50）
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start_0 } #未开
+				sinodc_ai_type_allow = yes #AI许可_地区改造
+				add = 50
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_state_category_upgrade_start_0 #已开
+				not = { sinodc_ai_type_allow = yes } #AI 未许可
+				add = 50
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start_0 #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 1
+					sinodc_dcp_pay_4 = yes #改造点≥4
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start_0 #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_state_category_upgrade_start_0 } #未开
+					not = { has_country_flag = sinodc_fla_state_category_upgrade_start_0_ban } #禁止低效
+					num_of_civilian_factories_available_for_projects < 10
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_state_category_upgrade_start_0 } #已开
+				clr_country_flag = sinodc_fla_state_category_upgrade_start_0 #地区改造_低效模式
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -4 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_state_category_upgrade_0 }
+				set_country_flag = sinodc_fla_state_category_upgrade_start_0 #开始地区改造
+				activate_mission = sinodc_dec_state_category_upgrade_0
+			}
+		}
+	}
+	sinodc_dec_state_category_upgrade_start = { #地区改造I：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_electricity
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 50）
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start } #未开
+				sinodc_ai_type_allow = yes #AI许可_地区改造
+				add = 50
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_state_category_upgrade_start #已开
+				not = { sinodc_ai_type_allow = yes } #AI 未许可
+				add = 50
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 9
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_state_category_upgrade_start } #未开
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_state_category_upgrade_start } #已开
+				clr_country_flag = sinodc_fla_state_category_upgrade_start #地区改造I
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_state_category_upgrade }
+				set_country_flag = sinodc_fla_state_category_upgrade_start #开始地区改造
+				set_country_flag = sinodc_fla_state_category_upgrade_start_0_ban #禁止低效
+				activate_mission = sinodc_dec_state_category_upgrade
+			}
+		}
+	}
+	sinodc_dec_state_category_upgrade_start_2 = { #地区改造II：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_electricity
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 50）
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start_2 } #未开
+				sinodc_ai_type_allow = yes #AI许可_地区改造
+				add = 50
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_state_category_upgrade_start_2 #已开
+				not = { sinodc_ai_type_allow = yes } #AI 未许可
+				add = 50
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start_2 #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 10
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start_2 #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_state_category_upgrade_start_2 } #未开
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_state_category_upgrade_start_2 } #已开
+				clr_country_flag = sinodc_fla_state_category_upgrade_start_2 #地区改造II
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_state_category_upgrade_2 }
+				set_country_flag = sinodc_fla_state_category_upgrade_start_2 #开始地区改造
+				set_country_flag = sinodc_fla_state_category_upgrade_start_0_ban #禁止低效
+				activate_mission = sinodc_dec_state_category_upgrade_2
+			}
+		}
+	}
+	sinodc_dec_state_category_upgrade_start_3 = { #地区改造III：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_electricity
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = { #未开 + AI 已许可 → 启动（沿用原开始决议的权重 50）
+				not = { has_country_flag = sinodc_fla_state_category_upgrade_start_3 } #未开
+				sinodc_ai_type_allow = yes #AI许可_地区改造
+				add = 50
+			}
+			modifier = { #已开 + AI 未许可 → 停止（沿用原停止决议的权重 50）
+				has_country_flag = sinodc_fla_state_category_upgrade_start_3 #已开
+				not = { sinodc_ai_type_allow = yes } #AI 未许可
+				add = 50
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start_3 #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 10
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			or = {
+				has_country_flag = sinodc_fla_state_category_upgrade_start_3 #已开：必显示——本条就是停止入口
+				and = { #未开：原开始决议的显示条件
+					not = { has_country_flag = sinodc_fla_state_category_upgrade_start_3 } #未开
+					sinodc_state_category_allow_up = yes #允许使用地区改造，有地区可以改
+				}
+			}
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_state_category_upgrade_start_3 } #已开
+				clr_country_flag = sinodc_fla_state_category_upgrade_start_3 #地区改造III
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier =sinodc_dym_state_category_upgrade_3 }
+				set_country_flag = sinodc_fla_state_category_upgrade_start_3 #开始地区改造
+				set_country_flag = sinodc_fla_state_category_upgrade_start_0_ban #禁止低效
+				activate_mission = sinodc_dec_state_category_upgrade_3
+			}
+		}
+	}
+####################################################################################################
+####################################################################################################
+##合并工厂 merging factory
+####################################################################################################
+####################################################################################################
+	sinodc_dec_merging_industrial_complex_start = { #合并工厂_民用工厂：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_merge_plant_materiel
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0 #T049 裁决：AI 不自动点这条（原 _start / _stop 两侧都是 factor 0，照旧不接）
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_merging_industrial_complex_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 3
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						industrial_complex > 1
+						not = { has_state_flag = sinodc_sfla_ideal_city_site }
+						not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_merging_industrial_complex_start } #已开
+				clr_country_flag = sinodc_fla_merging_industrial_complex_start #合并工厂_民用工厂
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_merging_industrial_complex }
+				set_country_flag = sinodc_fla_merging_industrial_complex_start
+				activate_mission = sinodc_dec_merging_industrial_complex
+			}
+		}
+	}
+	sinodc_dec_merging_arms_factory_start = { #合并工厂_军用工厂：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_merge_plant_tank #军工厂合并
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0 #T049 裁决：AI 不自动点这条（原 _start / _stop 两侧都是 factor 0，照旧不接）
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_merging_arms_factory_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 3
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						arms_factory > 1
+						not = { has_state_flag = sinodc_sfla_ideal_city_site }
+						not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_merging_arms_factory_start } #已开
+				clr_country_flag = sinodc_fla_merging_arms_factory_start #合并工厂_军用工厂
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_merging_arms_factory }
+				set_country_flag = sinodc_fla_merging_arms_factory_start
+				activate_mission = sinodc_dec_merging_arms_factory
+			}
+		}
+	}
+	sinodc_dec_merging_dockyard_start = { #合并工厂_海军船坞：启停合一（T112：原 _start 与 _stop 合成一条）
+		icon = generic_merge_plant_ship #船坞合并
+		fire_only_once = no #可以反复点（开了还能关）
+		days_remove = 1 #防连点：点完 1 天内本条从面板消失，避免「开了又立刻关」来回翻
+		priority = 6
+		ai_will_do = {
+			factor = 0 #T049 裁决：AI 不自动点这条（原 _start / _stop 两侧都是 factor 0，照旧不接）
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_merging_dockyard_start #已开：无条件放行——改造点不足时也必须能停，否则产线永久锁死
+				and = { #未开时的开工条件（已开由上一行无条件放行）
+					has_political_power > 9 #政治点≥10：原 cost = 10 换手动扣后的等价门槛（不然能扣成负数）
+					num_of_civilian_factories_available_for_projects > 3
+					sinodc_dcp_pay_2 = yes #改造点≥2
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						dockyard > 1
+						not = { has_state_flag = sinodc_sfla_ideal_city_site }
+						not = { has_dynamic_modifier = { modifier = sinodc_dym_ideal_city } }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+			#恒显示：未开时是启动入口、已开时是停止入口（T112：不再写 not has_flag）
+		}
+		complete_effect = {
+			if = { #已开 → 停止：只清旗，任务 cancel_trigger 立刻停线并退点
+				limit = { has_country_flag = sinodc_fla_merging_dockyard_start } #已开
+				clr_country_flag = sinodc_fla_merging_dockyard_start #合并工厂_海军船坞
+			}
+			else = { #未开 → 启动
+				add_political_power = -10 #原 cost = 10 改手动扣（停止不退）
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_merging_dockyard }
+				set_country_flag = sinodc_fla_merging_dockyard_start
+				activate_mission = sinodc_dec_merging_dockyard
+			}
+		}
+	}
+	sinodc_dec_build_steel_refinery_start = { #SK 新建筑：建设钢铁厂（T130）
+		icon = GFX_decision_steel
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_steel_refinery_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_steel_refinery_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_steel_refinery_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 6
+					sinodc_dcp_pay_3 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = steel_refinery size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_steel_refinery_start }
+				clr_country_flag = sinodc_fla_build_steel_refinery_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_steel_refinery }
+				set_country_flag = sinodc_fla_build_steel_refinery_start
+				activate_mission = sinodc_dec_build_steel_refinery
+			}
+		}
+	}
+	sinodc_dec_build_aluminium_refinery_start = { #SK 新建筑：建设铝厂（T130）
+		icon = GFX_decision_aluminium
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_aluminium_refinery_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_aluminium_refinery_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_aluminium_refinery_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 6
+					sinodc_dcp_pay_3 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = aluminium_refinery size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_aluminium_refinery_start }
+				clr_country_flag = sinodc_fla_build_aluminium_refinery_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_aluminium_refinery }
+				set_country_flag = sinodc_fla_build_aluminium_refinery_start
+				activate_mission = sinodc_dec_build_aluminium_refinery
+			}
+		}
+	}
+	sinodc_dec_build_synthetic_rubber_refinery_start = { #SK 新建筑：建设合成橡胶厂（T130）
+		icon = GFX_decision_rubber
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 8
+					sinodc_dcp_pay_4 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = synthetic_rubber_refinery size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start }
+				clr_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -4 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_synthetic_rubber_refinery }
+				set_country_flag = sinodc_fla_build_synthetic_rubber_refinery_start
+				activate_mission = sinodc_dec_build_synthetic_rubber_refinery
+			}
+		}
+	}
+	sinodc_dec_build_artillery_assembly_start = { #SK 新建筑：建设火炮铸造厂（T130）
+		icon = generic_tank
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_artillery_assembly_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_artillery_assembly_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_artillery_assembly_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 5
+					sinodc_dcp_pay_2 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = artillery_assembly size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_artillery_assembly_start }
+				clr_country_flag = sinodc_fla_build_artillery_assembly_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_artillery_assembly }
+				set_country_flag = sinodc_fla_build_artillery_assembly_start
+				activate_mission = sinodc_dec_build_artillery_assembly
+			}
+		}
+	}
+	sinodc_dec_build_engine_assembly_start = { #SK 新建筑：建设发动机工厂（T130）
+		icon = generic_tank
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_engine_assembly_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_engine_assembly_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_engine_assembly_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 6
+					sinodc_dcp_pay_2 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = engine_assembly size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_engine_assembly_start }
+				clr_country_flag = sinodc_fla_build_engine_assembly_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_engine_assembly }
+				set_country_flag = sinodc_fla_build_engine_assembly_start
+				activate_mission = sinodc_dec_build_engine_assembly
+			}
+		}
+	}
+	sinodc_dec_build_tank_assembly_start = { #SK 新建筑：建设坦克组装厂（T130）
+		icon = generic_tank
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_tank_assembly_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_tank_assembly_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_tank_assembly_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 8
+					sinodc_dcp_pay_3 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = tank_assembly size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_tank_assembly_start }
+				clr_country_flag = sinodc_fla_build_tank_assembly_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_tank_assembly }
+				set_country_flag = sinodc_fla_build_tank_assembly_start
+				activate_mission = sinodc_dec_build_tank_assembly
+			}
+		}
+	}
+	sinodc_dec_build_air_assembly_start = { #SK 新建筑：建设飞机组装厂（T130）
+		icon = generic_air
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_air_assembly_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_air_assembly_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_air_assembly_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 8
+					sinodc_dcp_pay_3 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = air_assembly size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_air_assembly_start }
+				clr_country_flag = sinodc_fla_build_air_assembly_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_air_assembly }
+				set_country_flag = sinodc_fla_build_air_assembly_start
+				activate_mission = sinodc_dec_build_air_assembly
+			}
+		}
+	}
+	sinodc_dec_build_power_plant_start = { #SK 新建筑：建设发电厂（T130）
+		icon = generic_electricity
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_power_plant_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_power_plant_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_power_plant_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 5
+					sinodc_dcp_pay_2 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = power_plant size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_power_plant_start }
+				clr_country_flag = sinodc_fla_build_power_plant_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_power_plant }
+				set_country_flag = sinodc_fla_build_power_plant_start
+				activate_mission = sinodc_dec_build_power_plant
+			}
+		}
+	}
+	sinodc_dec_build_hydro_power_start = { #SK 新建筑：建设水力发电厂（T130）
+		icon = generic_electricity
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_hydro_power_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_hydro_power_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_hydro_power_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 5
+					sinodc_dcp_pay_2 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = hydro_power size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_hydro_power_start }
+				clr_country_flag = sinodc_fla_build_hydro_power_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_hydro_power }
+				set_country_flag = sinodc_fla_build_hydro_power_start
+				activate_mission = sinodc_dec_build_hydro_power
+			}
+		}
+	}
+	sinodc_dec_build_storage_start = { #SK 新建筑：建设资源仓库（T130）
+		icon = generic_construction
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_storage_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_storage_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_storage_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 4
+					sinodc_dcp_pay_2 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						free_building_slots = { building = storage size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_storage_start }
+				clr_country_flag = sinodc_fla_build_storage_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_storage }
+				set_country_flag = sinodc_fla_build_storage_start
+				activate_mission = sinodc_dec_build_storage
+			}
+		}
+	}
+	sinodc_dec_build_shipyard_start = { #SK 新建筑：建设造船厂（T130）
+		icon = generic_naval
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_shipyard_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_shipyard_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_shipyard_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 7
+					sinodc_dcp_pay_3 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = shipyard size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_shipyard_start }
+				clr_country_flag = sinodc_fla_build_shipyard_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -3 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_shipyard }
+				set_country_flag = sinodc_fla_build_shipyard_start
+				activate_mission = sinodc_dec_build_shipyard
+			}
+		}
+	}
+	sinodc_dec_build_subyard_start = { #SK 新建筑：建设潜艇船坞（T130）
+		icon = generic_naval
+		fire_only_once = no
+		days_remove = 1
+		priority = 6
+		ai_will_do = {
+			factor = 0
+			modifier = {
+				not = { has_country_flag = sinodc_fla_build_subyard_start }
+				sinodc_ai_factory_allow = yes
+				add = 60
+			}
+			modifier = {
+				has_country_flag = sinodc_fla_build_subyard_start
+				not = { sinodc_ai_factory_allow = yes }
+				add = 100
+			}
+		}
+		available = {
+			or = {
+				has_country_flag = sinodc_fla_build_subyard_start
+				and = {
+					has_political_power > 9
+					num_of_civilian_factories_available_for_projects > 5
+					sinodc_dcp_pay_2 = yes
+					any_owned_state = {
+						is_core_of = ROOT
+						is_owned_and_controlled_by = ROOT
+						is_coastal = yes
+						free_building_slots = { building = subyard size > 0 }
+					}
+				}
+			}
+		}
+		visible = {
+			has_global_flag = sinodc_fla_mod_industrialization
+		}
+		complete_effect = {
+			if = {
+				limit = { has_country_flag = sinodc_fla_build_subyard_start }
+				clr_country_flag = sinodc_fla_build_subyard_start
+			}
+			else = {
+				add_political_power = -10
+				add_to_variable = { sinodc_var_dcp = -2 tooltip = sinodc_tip_variable_dcp_occupy }
+				add_dynamic_modifier = { modifier = sinodc_dym_build_subyard }
+				set_country_flag = sinodc_fla_build_subyard_start
+				activate_mission = sinodc_dec_build_subyard
+			}
+		}
+	}
+}

@@ -7,7 +7,8 @@ NDefines.NProduction.BASE_FACTORY_SPEED = 8
 NDefines.NProduction.POWERED_FACTORY_SPEED = 10
 
 -- States hold 25 base shared slots plus 50 industry-tech slots (industry.txt: +40% per level, 5 levels).
-NDefines.NBuildings.MAX_SHARED_SLOTS = 75
+-- Industrialization state upgrades add up to 12 extra slots on top, so keep headroom for 75 + 12.
+NDefines.NBuildings.MAX_SHARED_SLOTS = 90
 
 -- Halve the AI's wanted air force to cut late-game lag (vanilla: 1, 20, 100, 0.50).
 NDefines.NAI.WANTED_LAND_PLANES_PER_BASE_CAPACITY_FACTOR = 0.5

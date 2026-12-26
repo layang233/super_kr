@@ -1,0 +1,22 @@
+#理想城每月兜底检测（T070）：原版建造界面手动建厂建满建筑槽时，mod 内没有任何任务完工可挂检测，
+#用 on_monthly 每月扫一遍候选州（原版先例：08_bba_on_actions.txt 的 on_monthly）。
+#T070-B：on_actions 文件必须有顶层 on_actions 包裹——裸 on_monthly 引擎报 Unexpected token（error.log 实证）。
+on_actions = {
+	on_monthly = {
+		effect = {
+			#热加载兜底（T086）：玩家中途启用本 mod 时不跑开局事件，识别 flag 永远不落，
+			#依赖 flag 的兼容决议（源石等）会永久隐身。每月补一次，已识别的在
+			#sinodc_detect_compat 内部被 NOT 短路，不会再扫全州。
+			if = {
+				limit = {
+					is_ai = no #只让人类玩家扫：flag 是 global，AI 国家每月各扫一遍全州纯属浪费
+				}
+				sinodc_detect_compat = yes #兼容 mod 识别（开局事件 + 每月兜底，两处入口）
+			}
+			if = {
+				limit = { has_country_flag = sinodc_fla_develop_construction_start } #只对开了工业化改造的国家跑
+				sinodc_ideal_city_check = yes #任一候选州达标则弹「成为理想城」事件（T069）
+			}
+		}
+	}
+}
